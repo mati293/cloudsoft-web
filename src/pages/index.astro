@@ -82,11 +82,11 @@ const techImg: Record<string, ImageMetadata> = { windfree: img.windfreeLiving, '
   <!-- Cifras -->
   <section class="stats" aria-label="Cloudsoft en cifras">
     <div class="container stats-in">
-      <div class="stat"><span class="stat-num">{obras.length}<span class="stat-unit">obras</span></span><p>en hoteles, edificios, oficinas, retail y salud</p></div>
+      <div class="stat"><span class="stat-num"><span data-count-to={obras.length}>{obras.length}</span><span class="stat-unit">obras</span></span><p>en hoteles, edificios, oficinas, retail y salud</p></div>
       {showUnconfirmed
-        ? <div class="stat"><span class="stat-num">+10<span class="stat-unit">años</span></span><p>diseñando sistemas térmicos en Uruguay <Confirmar /></p></div>
-        : <div class="stat"><span class="stat-num">1<span class="stat-unit">responsable</span></span><p>del cálculo a la post venta</p></div>}
-      <div class="stat"><span class="stat-num">7<span class="stat-unit">líneas</span></span><p>de la gama de climatización Samsung</p></div>
+        ? <div class="stat"><span class="stat-num">+<span data-count-to="10">10</span><span class="stat-unit">años</span></span><p>diseñando sistemas térmicos en Uruguay <Confirmar /></p></div>
+        : <div class="stat"><span class="stat-num"><span data-count-to="1">1</span><span class="stat-unit">responsable</span></span><p>del cálculo a la post venta</p></div>}
+      <div class="stat"><span class="stat-num"><span data-count-to="7">7</span><span class="stat-unit">líneas</span></span><p>de la gama de climatización Samsung</p></div>
       <div class="stat"><span class="stat-icon"><Icon name="award" size={40} /></span><p>Técnicos certificados por Samsung y repuestos originales</p></div>
     </div>
   </section>
@@ -265,15 +265,36 @@ const techImg: Record<string, ImageMetadata> = { windfree: img.windfreeLiving, '
   </section>
 </Base>
 
+<script>
+  // Contador incremental de las cifras al entrar en pantalla.
+  const nums = document.querySelectorAll<HTMLElement>('[data-count-to]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    const run = (el: HTMLElement) => {
+      const to = Number(el.dataset.countTo), dur = 1600, t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = String(Math.round(to * e));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { run(en.target as HTMLElement); io.unobserve(en.target); }
+    }), { threshold: 0.6 });
+    nums.forEach((el) => { el.textContent = '0'; io.observe(el); });
+  }
+</script>
+
 <style>
   .stats { border-bottom: 1px solid var(--cs-mist); }
   .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .stat { padding: 32px 24px; border-left: 1px solid var(--cs-mist); display: grid; gap: 8px; align-content: start; }
-  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat { padding: 36px 24px; border-left: 1px solid var(--cs-mist); display: grid; gap: 10px; align-content: start; justify-items: center; text-align: center; }
+  .stat:first-child { border-left: 0; }
   .stat p { color: var(--cs-steel); font-size: 14px; max-width: 26ch; }
-  .stat .stat-num { font-size: clamp(2.5rem, 3vw + 1rem, 3.5rem); }
+  .stat .stat-num { font-size: clamp(2.5rem, 3vw + 1rem, 3.5rem); font-variant-numeric: tabular-nums; display: inline-flex; align-items: baseline; }
   .stat-icon { color: var(--cs-navy); height: 56px; display: flex; align-items: center; }
-  @media (max-width: 900px) { .stats-in { grid-template-columns: 1fr 1fr; } .stat:nth-child(3) { border-left: 0; padding-left: 0; } .stat { border-top: 1px solid var(--cs-mist); } .stat:nth-child(-n+2) { border-top: 0; } }
+  @media (max-width: 900px) { .stats-in { grid-template-columns: 1fr 1fr; } .stat:nth-child(3) { border-left: 0; } .stat { border-top: 1px solid var(--cs-mist); padding: 28px 12px; } .stat:nth-child(-n+2) { border-top: 0; } }
 
   .cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
   .cat { display: grid; justify-items: center; gap: 14px; text-align: center; text-decoration: none; }
