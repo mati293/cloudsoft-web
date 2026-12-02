@@ -1,0 +1,6 @@
+---
+// Firma CLOUD/SOFT: Sora 800 + Sora 300 en la misma línea.
+interface Props { strong: string; light: string; as?: 'h1' | 'h2' | 'h3'; class?: string }
+const { strong, light, as: Tag = 'h2', class: cls = 'h2' } = Astro.props;
+---
+<Tag class:list={['sig', cls]}><b>{strong}</b> <span class="lt">{light}</span></Tag>

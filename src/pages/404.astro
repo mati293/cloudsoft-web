@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import SigTitle from '../components/SigTitle.astro';
+import Arc from '../components/Arc.astro';
+---
+<Base title="Página no encontrada" description="La página que buscás no existe.">
+  <section class="section">
+    <div class="container-narrow nf">
+      <p class="label">Error 404</p>
+      <SigTitle as="h1" class="display-l" strong="Esta página" light="no existe." />
+      <Arc class="a" />
+      <p class="lead">Puede que la dirección haya cambiado. Probá desde estas secciones:</p>
+      <div class="btn-row"><a class="btn btn-primary" href="/">Inicio</a><a class="btn btn-outline" href="/proyectos">Proyectos</a><a class="btn btn-outline" href="/soluciones">Soluciones</a></div>
+    </div>
+  </section>
+</Base>
+<style>.nf { display: grid; gap: 16px; justify-items: start; padding-block: 40px; } .nf :global(.a) { width: 300px; height: 28px; }</style>

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "hotel",
+    "label": "Hotelería",
+    "url": "/sectores/hoteleria"
+  },
+  {
+    "id": "edificio",
+    "label": "Edificios residenciales",
+    "url": "/sectores/edificios-residenciales"
+  },
+  {
+    "id": "oficinas",
+    "label": "Oficinas",
+    "url": "/sectores/oficinas"
+  },
+  {
+    "id": "grandes-superficies",
+    "label": "Grandes superficies",
+    "url": "/sectores/retail-y-grandes-superficies"
+  },
+  {
+    "id": "shopping",
+    "label": "Shopping y retail",
+    "url": "/sectores/retail-y-grandes-superficies"
+  },
+  {
+    "id": "salud",
+    "label": "Salud",
+    "url": "/sectores/salud"
+  },
+  {
+    "id": "educacion",
+    "label": "Educación",
+    "url": "/sectores/educacion"
+  }
+]

@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { sectorShort, sistemaLabel } from '../data/site';
+import type { Obra } from '../lib/proyectos';
+interface Props { obra: Obra; size?: 'sm' | 'lg'; eager?: boolean }
+const { obra, size = 'sm', eager = false } = Astro.props;
+const d = obra.data;
+const meta = [d.sistemas.map((s) => sistemaLabel[s]).join(' + ') || null, d.anio, d.ubicacion?.ciudad ?? d.ubicacion?.departamento].filter(Boolean);
+---
+<a href={`/proyectos/${d.slug}`} class:list={['obra', `obra-${size}`]} data-sector={d.sector} data-sistemas={d.sistemas.join(',')} data-depto={d.ubicacion?.departamento ?? ''}>
+  <div class="tile obra-img">
+    {d.portada && <Image src={d.portada} alt={`${d.title}, obra de climatización de Cloudsoft`} widths={size === 'lg' ? [640, 960, 1400] : [400, 640, 900]} sizes={size === 'lg' ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw'} loading={eager ? 'eager' : 'lazy'} />}
+    <span class="chip chip-glass obra-chip">{sectorShort[d.sector]}</span>
+  </div>
+  <div class="obra-body">
+    <h3>{d.title}</h3>
+    <span class="obra-arc" aria-hidden="true"></span>
+    {meta.length > 0 && <p class="label">{meta.join(' · ')}</p>}
+    <span class="link-arrow obra-cta"><span>Ver la obra</span><Icon name="arrow-right" /></span>
+  </div>
+</a>
+<style>
+  .obra { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .obra-img { aspect-ratio: 4 / 3; }
+  .obra-lg .obra-img { aspect-ratio: auto; flex: 1; min-height: 320px; }
+  .obra-chip { position: absolute; top: 16px; left: 16px; z-index: 1; }
+  .obra-body { padding: 18px 4px 4px; display: grid; gap: 6px; }
+  .obra h3 { font-size: 20px; font-weight: 600; }
+  .obra-lg h3 { font-size: clamp(22px, 2vw, 28px); }
+  .obra-arc { display: block; height: 2px; width: 56px; border-radius: 2px; background: var(--cs-arc); transform: scaleX(0); transform-origin: left; transition: transform var(--cs-dur-slow) var(--cs-ease-out); }
+  .obra:hover .obra-arc, .obra:focus-visible .obra-arc { transform: scaleX(1); }
+  .obra:hover img { transform: scale(1.03); }
+  .obra-cta { font-size: 14px; margin-top: 4px; }
+</style>

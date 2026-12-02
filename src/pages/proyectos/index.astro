@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ObraCard from '../../components/ObraCard.astro';
+import Icon from '../../components/Icon.astro';
+import { sectorShort, sistemaLabel } from '../../data/site';
+import { getObras } from '../../lib/proyectos';
+
+const obras = await getObras();
+const count = (fn: (o: (typeof obras)[number]) => string[]) => {
+  const m = new Map<string, number>();
+  obras.forEach((o) => fn(o).forEach((v) => v && m.set(v, (m.get(v) ?? 0) + 1)));
+  return [...m.entries()];
+};
+const order = Object.keys(sectorShort);
+const sectores = count((o) => [o.data.sector]).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+const sistemas = count((o) => o.data.sistemas);
+const deptos = count((o) => (o.data.ubicacion?.departamento ? [o.data.ubicacion.departamento] : []));
+// Un grupo de filtro aparece cuando al menos 3 obras tienen ese dato cargado.
+const withData = (arr: [string, number][]) => arr.reduce((s, [, n]) => s + n, 0) >= 3;
+const groups = [
+  { key: 'sector', label: 'Sector', items: sectores.map(([v, n]) => ({ v, l: sectorShort[v], n })) },
+  ...(withData(sistemas) ? [{ key: 'sistema', label: 'Sistema', items: sistemas.map(([v, n]) => ({ v, l: sistemaLabel[v], n })) }] : []),
+  ...(withData(deptos) ? [{ key: 'depto', label: 'Departamento', items: deptos.map(([v, n]) => ({ v, l: v, n })) }] : []),
+];
+---
+<Base title="Proyectos" description={`${obras.length} obras de climatización en Uruguay: hoteles, edificios, oficinas, retail, salud y educación. Sistemas Samsung diseñados e instalados por Cloudsoft.`}>
+  <PageHero label="Proyectos" strong="Obras" light="que respiran mejor." text={`${obras.length} obras en Uruguay, de hoteles y edificios en altura a supermercados y sanatorios. Cada una, diseñada, instalada y acompañada por nuestro equipo.`} crumbs={[{ label: 'Proyectos', href: '/proyectos' }]} />
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="filters" data-filters>
+        {groups.map((g) => (
+          <fieldset class="fgroup">
+            <legend class="label">{g.label}</legend>
+            <div class="chips">
+              {g.items.map((it) => <button type="button" class="chip" aria-pressed="false" data-key={g.key} data-val={it.v}>{it.l} <span class="count">{it.n}</span></button>)}
+            </div>
+          </fieldset>
+        ))}
+        <div class="fbar">
+          <p class="mono fcount" aria-live="polite"><span data-count>{obras.length}</span> obras</p>
+          <button type="button" class="link-arrow fclear" data-clear hidden><Icon name="x" size={16} /><span>Limpiar filtros</span></button>
+        </div>
+      </div>
+
+      <div class="grid grid-3 list" data-list>
+        {obras.map((o, i) => <ObraCard obra={o} eager={i < 3} />)}
+      </div>
+      <p class="empty" data-empty hidden>No hay obras con esa combinación de filtros.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filters { display: grid; gap: 18px; margin-bottom: 40px; padding-bottom: 24px; border-bottom: 1px solid var(--cs-mist); }
+  .fgroup { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fbar { display: flex; gap: 20px; align-items: center; }
+  .fcount { font-size: 14px; color: var(--cs-steel); }
+  .fclear { background: none; border: 0; cursor: pointer; font-size: 14px; color: var(--cs-soft-600); }
+  .list { row-gap: 40px; }
+  .list :global(.obra[hidden]) { display: none; }
+  .empty { padding: 48px 0; color: var(--cs-steel); }
+</style>
+
+<script>
+  const root = document.querySelector('[data-filters]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-list] .obra')];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-key]')];
+  const attr: Record<string, string> = { sector: 'sector', sistema: 'sistemas', depto: 'depto' };
+  const state: Record<string, Set<string>> = { sector: new Set(), sistema: new Set(), depto: new Set() };
+  const params = new URLSearchParams(location.search);
+  Object.keys(state).forEach((k) => params.get(k)?.split(',').filter(Boolean).forEach((v) => state[k].add(v)));
+  const apply = () => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(state[c.dataset.key!].has(c.dataset.val!))));
+    let n = 0;
+    cards.forEach((card) => {
+      const ok = Object.entries(state).every(([k, set]) => {
+        if (!set.size) return true;
+        const vals = (card.dataset[attr[k]] ?? '').split(',');
+        return vals.some((v) => set.has(v));
+      });
+      card.hidden = !ok; if (ok) n++;
+    });
+    document.querySelector('[data-count]')!.textContent = String(n);
+    (document.querySelector('[data-empty]') as HTMLElement).hidden = n > 0;
+    const any = Object.values(state).some((s) => s.size);
+    (root.querySelector('[data-clear]') as HTMLElement).hidden = !any;
+    const p = new URLSearchParams();
+    Object.entries(state).forEach(([k, s]) => s.size && p.set(k, [...s].join(',')));
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  };
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const s = state[c.dataset.key!]; const v = c.dataset.val!;
+    s.has(v) ? s.delete(v) : s.add(v); apply();
+  }));
+  root.querySelector('[data-clear]')!.addEventListener('click', () => { Object.values(state).forEach((s) => s.clear()); apply(); });
+  apply();
+</script>

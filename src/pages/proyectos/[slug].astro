@@ -1,0 +1,214 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ObraCard from '../../components/ObraCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import SigTitle from '../../components/SigTitle.astro';
+import Icon from '../../components/Icon.astro';
+import Arc from '../../components/Arc.astro';
+import { lineas, sectorLabel, sectorPages, sistemaLabel, site } from '../../data/site';
+import { lineaProducto } from '../../data/images';
+import { getObras, type Obra } from '../../lib/proyectos';
+
+export async function getStaticPaths() {
+  const obras = await getObras();
+  return obras.map((obra) => ({ params: { slug: obra.data.slug }, props: { obra, obras } }));
+}
+const { obra, obras } = Astro.props as { obra: Obra; obras: Obra[] };
+const d = obra.data;
+const { Content } = await render(obra);
+const hasBody = (obra.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0;
+const ubic = [d.ubicacion?.barrio, d.ubicacion?.ciudad, d.ubicacion?.departamento !== d.ubicacion?.ciudad ? d.ubicacion?.departamento : null].filter(Boolean).join(', ');
+const sectorPage = sectorPages.find((s) => s.ids.includes(d.sector));
+
+const ficha: [string, string | number | null | undefined][] = [
+  ['Sector', sectorLabel[d.sector]],
+  ['Ubicación', ubic || null],
+  ['Año', d.anio],
+  ['Tipo de obra', d.tipo_obra === 'obra-nueva' ? 'Obra nueva' : d.tipo_obra === 'reacondicionamiento' ? 'Reacondicionamiento' : null],
+  ['Sistema', d.sistemas.map((s) => sistemaLabel[s]).join(' · ') || null],
+  ['Equipos', d.productos.join(' · ') || null],
+  ['Capacidad total', d.capacidad],
+  ['Unidades interiores', d.unidades_interiores],
+  ['Unidades exteriores', d.unidades_exteriores],
+  ['Superficie', d.superficie_m2 ? `${d.superficie_m2.toLocaleString('es-UY')} m²` : null],
+  ['Cliente', d.cliente],
+  ['Arquitectura', d.arquitectura],
+  ['Constructora', d.constructora],
+];
+const fichaOk = ficha.filter(([, v]) => v !== null && v !== undefined && v !== '');
+const usadas = lineas.filter((l) => d.sistemas.includes(l.id as never));
+const relacionadas = obras.filter((o) => o.data.sector === d.sector && o.id !== obra.id).slice(0, 3);
+const fill = relacionadas.length < 3 ? obras.filter((o) => o.data.sector !== d.sector && o.data.featured && o.id !== obra.id).slice(0, 3 - relacionadas.length) : [];
+const rel = [...relacionadas, ...fill];
+const wide = (d.portada?.width ?? 0) >= (d.portada?.height ?? 0);
+const description = d.seo?.description ?? `${d.title}: obra de climatización con tecnología Samsung realizada por Cloudsoft${ubic ? ` en ${ubic}` : ' en Uruguay'}. Sector ${sectorLabel[d.sector].toLowerCase()}.`;
+const og = d.portada ? await getImage({ src: d.portada, width: 1200, format: 'jpg' }) : null;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: d.title, about: `Climatización · ${sectorLabel[d.sector]}`,
+  creator: { '@type': 'Organization', name: site.name }, url: new URL(`/proyectos/${d.slug}`, site.url).href,
+  ...(og ? { image: new URL(og.src, site.url).href } : {}), ...(d.anio ? { dateCreated: String(d.anio) } : {}),
+  ...(ubic ? { locationCreated: { '@type': 'Place', name: ubic } } : {}),
+};
+---
+<Base title={d.title} description={description} ogImage={d.portada ?? undefined} schema={schema} waMessage={`Hola, vi la obra ${d.title} y quiero consultar por un proyecto similar.`}>
+  <section class="ohead">
+    <div class="container">
+      <nav aria-label="Ruta" class="crumbs"><ol><li><a href="/">Inicio</a></li><li><a href="/proyectos">Proyectos</a></li><li aria-current="page">{d.title}</li></ol></nav>
+      <div class="ohead-top">
+        <div>
+          <a class="chip" href={sectorPage ? `/sectores/${sectorPage.slug}` : '/proyectos'}>{sectorLabel[d.sector]}</a>
+          <h1 class="h1">{d.title}</h1>
+          {(ubic || d.anio) && <p class="label">{[ubic, d.anio].filter(Boolean).join(' · ')}</p>}
+        </div>
+        <a href="#cotizar" class="btn btn-primary">Un proyecto similar <Icon name="arrow-right" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight obody">
+    <div class="container ogrid">
+      <div class="omain">
+        <figure class:list={['tile', 'ocover', { tall: !wide }]}>
+          {d.portada && <Image src={d.portada} alt={`${d.title}`} widths={[480, 800, 1200, 1600].filter((w) => w <= (d.portada!.width * 1.2))} sizes="(max-width: 1000px) 100vw, 62vw" loading="eager" fetchpriority="high" />}
+        </figure>
+
+        {hasBody ? (
+          <article class="prose relato"><Content /></article>
+        ) : (
+          <div class="relato-empty">
+            <Arc />
+            <p class="lead">Una obra más de <strong>{sectorLabel[d.sector].toLowerCase()}</strong> en la que Cloudsoft diseñó, instaló y puso en marcha el sistema de climatización con tecnología Samsung, con seguimiento de nuestro equipo de operaciones y post venta oficial.</p>
+          </div>
+        )}
+
+        {d.testimonio?.texto && (
+          <blockquote class="testi">
+            <p>“{d.testimonio.texto}”</p>
+            {d.testimonio.autor && <footer><strong>{d.testimonio.autor}</strong>{d.testimonio.cargo && <span>, {d.testimonio.cargo}</span>}</footer>}
+          </blockquote>
+        )}
+
+        {d.galeria.length > 0 && (
+          <div class="gal">
+            <h2 class="h3">Galería</h2>
+            <div class="gal-grid">
+              {d.galeria.map((g, i) => (
+                <button class="tile gal-item" type="button" data-lb={i} aria-label={`Ampliar foto ${i + 1} de ${d.galeria.length}`}>
+                  <Image src={g} alt={`${d.title}, foto ${i + 1}`} widths={[400, 800]} sizes="(max-width: 700px) 50vw, 25vw" />
+                </button>
+              ))}
+            </div>
+            <dialog class="lb" data-lightbox>
+              <button class="lb-close" type="button" aria-label="Cerrar" data-lb-close><Icon name="x" /></button>
+              <button class="lb-nav prev" type="button" aria-label="Anterior" data-lb-prev><Icon name="chevron-left" /></button>
+              <img alt="" data-lb-img />
+              <button class="lb-nav next" type="button" aria-label="Siguiente" data-lb-next><Icon name="chevron-right" /></button>
+            </dialog>
+            <script is:inline define:vars={{ srcs: await Promise.all(d.galeria.map(async (g) => (await getImage({ src: g, width: 1600 })).src)) }}>
+              const dlg = document.querySelector('[data-lightbox]'); const im = dlg.querySelector('[data-lb-img]'); let i = 0;
+              const show = (n) => { i = (n + srcs.length) % srcs.length; im.src = srcs[i]; im.alt = `Foto ${i + 1} de ${srcs.length}`; };
+              document.querySelectorAll('[data-lb]').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.lb); dlg.showModal(); }));
+              dlg.querySelector('[data-lb-close]').onclick = () => dlg.close();
+              dlg.querySelector('[data-lb-prev]').onclick = () => show(i - 1);
+              dlg.querySelector('[data-lb-next]').onclick = () => show(i + 1);
+              dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+            </script>
+          </div>
+        )}
+      </div>
+
+      <aside class="oside">
+        <div class="ficha card-frost">
+          <p class="label">Ficha técnica</p>
+          <dl>
+            {fichaOk.map(([k, v]) => (<div><dt>{k}</dt><dd class:list={{ mono: ['Sistema', 'Equipos', 'Capacidad total', 'Año', 'Unidades interiores', 'Unidades exteriores', 'Superficie'].includes(k) }}>{v}</dd></div>))}
+          </dl>
+          <a href="#cotizar" class="btn btn-primary">Hablar con ingeniería</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {usadas.length > 0 && (
+    <section class="section-tight">
+      <div class="container">
+        <h2 class="h3 mb">Soluciones en esta obra</h2>
+        <div class="grid grid-3">
+          {usadas.map((l) => (
+            <a class="usada card-frost" href={`/soluciones/${l.slug}`}>
+              <Image src={lineaProducto[l.id]} alt="" width={96} />
+              <span><strong>{l.nombre}</strong><small>{l.bajada}</small></span>
+              <Icon name="arrow-right" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="section-head">
+        <SigTitle strong="Obras" light="relacionadas" />
+        <a href={`/proyectos?sector=${d.sector}`} class="link-arrow"><span>Ver más de {sectorLabel[d.sector].toLowerCase()}</span><Icon name="arrow-right" /></a>
+      </div>
+      <div class="grid grid-3">{rel.map((o) => <ObraCard obra={o} />)}</div>
+    </div>
+  </section>
+
+  <section class="section bg-frost" id="cotizar">
+    <div class="container cta">
+      <div>
+        <p class="label">Contacto</p>
+        <SigTitle strong="¿Un proyecto similar?" light="Hablemos." />
+        <p class="lead">Contanos sobre tu obra y te respondemos con una propuesta de ingeniería.</p>
+      </div>
+      <div class="card"><LeadForm variant="cotizar" referencia={d.title} /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ohead { padding-top: 32px; }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 28px; font-size: 13px; color: var(--cs-steel); }
+  .crumbs li + li::before { content: '/'; margin-right: 6px; opacity: .5; }
+  .crumbs a { text-decoration: none; } .crumbs a:hover { text-decoration: underline; }
+  .ohead-top { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .ohead-top > div { display: grid; gap: 14px; justify-items: start; }
+  .ohead h1 { font-size: clamp(2.25rem, 3vw + 1rem, 4rem); }
+  a.chip { text-decoration: none; } a.chip:hover { border-color: var(--cs-navy); }
+  .ogrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(32px, 4vw, 64px); align-items: start; }
+  .ocover { margin: 0; aspect-ratio: 16 / 10; }
+  .ocover.tall { aspect-ratio: 4 / 3; }
+  .ocover.tall :global(img) { object-fit: contain; background: var(--cs-frost); }
+  .relato { margin-top: 40px; }
+  .relato-empty { margin-top: 32px; max-width: 64ch; }
+  .relato-empty :global(svg) { width: 200px; height: 20px; margin-bottom: 12px; }
+  .testi { margin: 40px 0 0; padding: 32px; border-radius: 20px; background: var(--cs-frost); font-family: var(--cs-font-display); font-size: 22px; font-weight: 300; line-height: 1.4; }
+  .testi footer { font-family: var(--cs-font-body); font-size: 15px; margin-top: 16px; }
+  .oside { position: sticky; top: 100px; }
+  .ficha { display: grid; gap: 16px; }
+  .ficha dl { margin: 0; display: grid; }
+  .ficha dl div { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--cs-line); }
+  .ficha dt { font-size: 12.5px; color: var(--cs-steel); }
+  .ficha dd { margin: 0; font-weight: 500; }
+  .ficha dd.mono { font-size: 14px; }
+  .gal { margin-top: 48px; display: grid; gap: 20px; }
+  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .gal-item { aspect-ratio: 1; border: 0; padding: 0; cursor: zoom-in; }
+  .lb { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
+  .lb::backdrop { background: rgba(0,20,102,.92); }
+  .lb img { max-width: 92vw; max-height: 86vh; border-radius: 12px; }
+  .lb-close, .lb-nav { position: fixed; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; }
+  .lb-close { top: 20px; right: 20px; } .lb-nav { top: 50%; } .prev { left: 20px; } .next { right: 20px; }
+  .mb { margin-bottom: 24px; }
+  .usada { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+  .usada :global(img) { width: 72px; height: 72px; object-fit: contain; mix-blend-mode: multiply; flex: none; }
+  .usada strong { display: block; } .usada small { color: var(--cs-steel); font-size: 13.5px; }
+  .usada > :global(svg) { margin-left: auto; flex: none; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin-top: 16px; }
+  @media (max-width: 1000px) { .ogrid, .cta { grid-template-columns: 1fr; } .oside { position: static; } }
+</style>

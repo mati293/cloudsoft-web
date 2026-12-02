@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import SigTitle from '../../components/SigTitle.astro';
+import { img, lineaHero, lineaProducto } from '../../data/images';
+import { lineas, sectorPages, tecnologias } from '../../data/site';
+---
+<Base title="Soluciones" description="Toda la línea de climatización Samsung en Uruguay: VRF DVM S2, bomba de calor EHS, comercial, residencial WindFree™, chiller, ventilación ERV y control inteligente.">
+  <PageHero label="Soluciones" strong="Toda la línea" light="Samsung, con ingeniería." text="Elegimos y diseñamos el sistema según el edificio, el uso y el presupuesto. Estas son las líneas con las que trabajamos." img={img.industryOffice} alt="Edificio corporativo climatizado" crumbs={[{ label: 'Soluciones', href: '/soluciones' }]} />
+
+  <section class="section">
+    <div class="container">
+      <div class="sol-grid">
+        {lineas.map((l, i) => (
+          <a href={`/soluciones/${l.slug}`} class:list={['sol', { 'sol-wide': i === 0 || i === 1, heat: l.id === 'ehs' }]}>
+            <div class="tile sol-img"><Image src={lineaHero[l.id]} alt="" widths={[480, 800, 1200]} sizes="(max-width: 700px) 100vw, 50vw" /></div>
+            <div class="sol-body">
+              <span class="sol-prod"><Image src={lineaProducto[l.id]} alt="" width={96} /></span>
+              <div>
+                <p class="label">{l.familias.slice(0, 3).join(' · ')}</p>
+                <h2 class="h3">{l.nombre}</h2>
+                <p>{l.bajada}</p>
+              </div>
+              <span class="go"><Icon name="arrow-right" /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-frost">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Tecnologías</p><SigTitle strong="Lo que hace" light="la diferencia." /></div></div>
+      <div class="grid grid-3">
+        {tecnologias.map((t) => <article class="card"><h3 class="h3">{t.nombre}</h3><p class="tdesc">{t.descripcion}</p></article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Por sector</p><SigTitle strong="¿Buscás por" light="tipo de espacio?" /></div></div>
+      <div class="chips">{sectorPages.map((s) => <a class="chip" href={`/sectores/${s.slug}`}>{s.nombre}</a>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .sol-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+  .sol { grid-column: span 2; display: flex; flex-direction: column; text-decoration: none; border-radius: 20px; background: var(--cs-frost); overflow: hidden; transition: box-shadow var(--cs-dur-base); }
+  .sol:hover { box-shadow: var(--cs-shadow-md); }
+  .sol-wide { grid-column: span 3; }
+  .sol-img { aspect-ratio: 16 / 9; border-radius: 0; }
+  .sol:hover .sol-img :global(img) { transform: scale(1.03); }
+  .sol-body { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 20px 24px 24px; flex: 1; }
+  .sol-prod { width: 64px; height: 64px; border-radius: 14px; background: #fff; display: grid; place-items: center; }
+  .sol-prod :global(img) { width: 52px; height: 52px; object-fit: contain; mix-blend-mode: multiply; }
+  .sol-body h2 { font-size: 20px; font-weight: 600; margin: 4px 0; }
+  .sol-body p:not(.label) { font-size: 14.5px; color: var(--cs-steel); }
+  .sol-body .label { font-size: 10.5px; }
+  .heat .label, .heat h2 { color: var(--cs-heat-text); }
+  .go { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform var(--cs-dur-base) var(--cs-ease-out); }
+  .sol:hover .go { transform: translateX(4px); }
+  .tdesc { color: var(--cs-steel); margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips a { text-decoration: none; min-height: 40px; } .chips a:hover { background: var(--cs-navy); color: #fff; border-color: var(--cs-navy); }
+  @media (max-width: 1000px) { .sol-grid { grid-template-columns: 1fr 1fr; } .sol, .sol-wide { grid-column: span 1; } }
+  @media (max-width: 640px) { .sol-grid { grid-template-columns: 1fr; } }
+</style>

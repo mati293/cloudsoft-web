@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SigTitle from '../components/SigTitle.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Confirmar from '../components/Confirmar.astro';
+import { img } from '../data/images';
+import { showUnconfirmed, site, waLink } from '../data/site';
+const servicios = [
+  ['play', 'Puesta en marcha', 'Verificación de la instalación, carga, configuración y prueba del sistema según la norma del fabricante.'],
+  ['calendar-check', 'Mantenimiento preventivo', 'Limpieza, control de parámetros y revisión periódica para cuidar el rendimiento y la vida útil.'],
+  ['wrench', 'Mantenimiento correctivo', 'Diagnóstico y reparación de fallas con herramientas y software de Samsung.'],
+  ['package', 'Repuestos y accesorios', 'Repuestos originales Samsung y accesorios para toda la línea de climatización.'],
+];
+---
+<Base title="Servicio técnico" description="Servicio técnico oficial Samsung de climatización en Uruguay: puesta en marcha, mantenimiento preventivo y correctivo, y repuestos originales." waMessage="Hola, necesito servicio técnico para un equipo Samsung.">
+  <PageHero label="Post venta oficial" strong="Servicio técnico" light="oficial Samsung." text="Técnicos entrenados por Samsung y repuestos originales para que tu sistema rinda como el primer día." img={img.installer} alt="Técnico revisando un sistema en una tablet" pos="60% 40%" crumbs={[{ label: 'Servicio técnico', href: '/servicio-tecnico' }]}
+    ctas={[{ label: 'Solicitar servicio técnico', href: '#solicitud', kind: 'light' }, { label: 'Escribir por WhatsApp', href: waLink('Hola, necesito servicio técnico para un equipo Samsung.'), kind: 'outline', track: 'whatsapp_click' }]} />
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Servicios</p><SigTitle strong="Todo el ciclo" light="de vida del equipo." /></div></div>
+      <div class="grid grid-4">{servicios.map(([ic, t, d]) => <article class="card-frost srv"><span class="srv-ic"><Icon name={ic} size={26} /></span><h3>{t}</h3><p>{d}</p></article>)}</div>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="container">
+      <div class="contract">
+        <div><p class="label">Para empresas y edificios</p><h2 class="h3">Contratos de mantenimiento</h2><p>Planes de mantenimiento preventivo programado para hoteles, oficinas, edificios y comercios. {showUnconfirmed && <Confirmar>Atención prioritaria y guardia 24/7 para clientes con contrato.</Confirmar>}</p></div>
+        <a class="btn btn-light" href="#solicitud">Consultar planes</a>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-frost" id="solicitud">
+    <div class="container cta">
+      <div>
+        <p class="label">Solicitud</p><SigTitle strong="Solicitar" light="servicio técnico." />
+        <p class="lead">Completá el formulario y coordinamos la visita. Si es urgente, llamanos.</p>
+        <ul class="contact">
+          <li><Icon name="phone" /><a href={site.phoneHref}>{site.phone}</a></li>
+          <li><Icon name="message-circle" /><a href={waLink('Hola, necesito servicio técnico para un equipo Samsung.')} target="_blank" rel="noopener" data-track="whatsapp_click">{site.whatsapp}</a></li>
+          <li><Icon name="mail" /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+      <div class="card"><LeadForm variant="servicio" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .srv { display: grid; gap: 10px; align-content: start; }
+  .srv-ic { width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--cs-navy); display: grid; place-items: center; margin-bottom: 6px; }
+  .srv h3 { font-size: 19px; font-weight: 600; } .srv p { color: var(--cs-steel); font-size: 15px; }
+  .contract { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 36px; border-radius: 20px; background: var(--cs-navy-900); background-image: var(--cs-air); color: #fff; }
+  .contract h2 { color: #fff; margin: 6px 0; } .contract .label { color: var(--cs-cyan-200); } .contract p:not(.label) { color: rgba(255,255,255,.82); max-width: 60ch; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin: 16px 0 24px; }
+  .contact { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .contact li { display: flex; gap: 12px; align-items: center; font-weight: 500; } .contact :global(svg) { color: var(--cs-soft-600); }
+  .contact a { text-decoration: none; } .contact a:hover { text-decoration: underline; }
+  @media (max-width: 1000px) { .cta { grid-template-columns: 1fr; } }
+</style>

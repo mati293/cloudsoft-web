@@ -1,0 +1,14 @@
+---
+interface Props { class?: string; dark?: boolean }
+const { class: cls = '', dark = false } = Astro.props;
+const id = 'arc' + Math.random().toString(36).slice(2, 7);
+---
+<svg class:list={['arc-svg arc-draw', cls]} viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={id} x1="0" x2="1">
+      {dark ? (<><stop offset="0" stop-color="#7FD3F5" stop-opacity=".3"/><stop offset=".5" stop-color="#00A4E7"/><stop offset="1" stop-color="#7FD3F5" stop-opacity=".2"/></>)
+            : (<><stop offset="0" stop-color="#0024A8"/><stop offset=".45" stop-color="#0024A8"/><stop offset=".62" stop-color="#0061C0"/><stop offset=".78" stop-color="#009CDD"/><stop offset=".85" stop-color="#00A4E7"/><stop offset="1" stop-color="#0A6AE5" stop-opacity=".2"/></>)}
+    </linearGradient>
+  </defs>
+  <path d="M4 36 Q 300 -14 596 30" stroke={`url(#${id})`} />
+</svg>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SigTitle from '../components/SigTitle.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { img } from '../data/images';
+import { lineas } from '../data/site';
+const perfiles = [
+  ['ruler', 'Arquitectos', 'Integración del sistema al proyecto: ubicación de equipos, cielorrasos, fachadas y salas técnicas desde el anteproyecto.'],
+  ['cpu', 'Ingenieros térmicos', 'Selección de equipos, cálculo de cañerías y soporte con el software de diseño de Samsung.'],
+  ['hard-hat', 'Instaladores', 'Producto, repuestos originales, puesta en marcha y soporte técnico oficial para tus obras.'],
+  ['building-2', 'Desarrolladoras', 'Propuestas por etapa, plazos claros y seguimiento en obra coordinado con los demás gremios.'],
+];
+---
+<Base title="Profesionales" description="Soporte de ingeniería, fichas técnicas y selección de equipos Samsung para arquitectos, ingenieros térmicos, instaladores y desarrolladoras en Uruguay.">
+  <PageHero label="Profesionales" strong="Ingeniería" light="de su lado." text="Para arquitectos, ingenieros, instaladores y desarrolladoras: le damos soporte técnico desde el anteproyecto hasta la puesta en marcha." img={img.office360} alt="Oficina con Cassette 360" crumbs={[{ label: 'Profesionales', href: '/profesionales' }]}
+    ctas={[{ label: 'Hablar con ingeniería', href: '#contacto', kind: 'light' }]} />
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-4">{perfiles.map(([ic, t, d]) => <article class="card-frost p"><span class="p-ic"><Icon name={ic} size={26} /></span><h2 class="h3">{t}</h2><p>{d}</p></article>)}</div>
+    </div>
+  </section>
+  <section class="section bg-frost">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Recursos</p><SigTitle strong="Fichas técnicas" light="por línea." /></div><p class="lead">Catálogos, manuales y documentación oficial en el sitio de Samsung. Para planos, pliegos y selección, consultá con nuestro equipo.</p></div>
+      <div class="res">
+        {lineas.map((l) => (
+          <a class="res-item" href={l.fuente} target="_blank" rel="noopener" data-track="download_datasheet">
+            <Icon name="file-text" size={24} /><span><strong>{l.nombre}</strong><small>{l.familias.join(' · ')}</small></span><Icon name="external-link" size={18} />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section" id="contacto">
+    <div class="container cta">
+      <div><p class="label">Soporte de ingeniería</p><SigTitle strong="Envíenos" light="su proyecto." /><p class="lead">Adjunte planos o pliego y le respondemos con una propuesta técnica.</p></div>
+      <div class="card-frost"><LeadForm variant="cotizar" id="f-pro" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .p { display: grid; gap: 10px; align-content: start; }
+  .p-ic { width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--cs-navy); display: grid; place-items: center; margin-bottom: 6px; }
+  .p h2 { font-size: 20px; font-weight: 600; } .p p { color: var(--cs-steel); font-size: 15px; }
+  .res { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+  .res-item { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px; background: #fff; text-decoration: none; transition: box-shadow var(--cs-dur-base); }
+  .res-item:hover { box-shadow: var(--cs-shadow-md); }
+  .res-item > :global(svg:first-child) { color: var(--cs-navy); flex: none; } .res-item > :global(svg:last-child) { margin-left: auto; flex: none; color: var(--cs-steel); }
+  .res-item strong { display: block; } .res-item small { color: var(--cs-steel); font-size: 13px; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin-top: 16px; }
+  @media (max-width: 1000px) { .cta { grid-template-columns: 1fr; } }
+</style>

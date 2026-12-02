@@ -1,0 +1,22 @@
+{
+  "$note": "Valores ORIENTATIVOS para el simulador de ahorro de bomba de calor. TODOS deben ser validados por Cloudsoft antes de publicar ({{CONFIRMAR}}). El simulador debe mostrar siempre el disclaimer.",
+  "disclaimer": "Estimación orientativa. El ahorro real depende de la vivienda, la aislación, el uso y las tarifas vigentes. Pedí un estudio personalizado sin costo.",
+  "cop_estacional": 4.5,
+  "rendimiento_sistemas_actuales": {
+    "gas_natural": 0.9,
+    "supergas": 0.9,
+    "gasoil": 0.85,
+    "electrico_resistivo": 1.0,
+    "lena": 0.6
+  },
+  "ahorro_declarado_vs_gas": { "min": 0.60, "max": 0.70, "fuente": "Cloudsoft en Montevideo Portal (2024)" },
+  "logica": "consumo_util = gasto_mensual_actual / precio_unitario * rendimiento_actual; costo_bomba = consumo_util / cop_estacional * tarifa_kwh; ahorro = gasto_actual - costo_bomba. Si el usuario no conoce precios unitarios, usar ahorro_declarado como rango.",
+  "tarifas": {
+    "kwh_ute_residencial_usd": null,
+    "m3_gas_usd": null,
+    "kg_supergas_usd": null,
+    "litro_gasoil_usd": null,
+    "nota": "Completar con tarifas vigentes (UTE, Montevideo Gas, ANCAP) al momento del lanzamiento."
+  },
+  "meses_invierno": 5
+}

@@ -1,0 +1,95 @@
+---
+// Formulario de leads. Envía a /api/contact (función serverless en /api/contact.js → Resend → CONTACT_TO).
+import Icon from './Icon.astro';
+import { site, waLink } from '../data/site';
+interface Props { variant?: 'corto' | 'cotizar' | 'servicio'; referencia?: string; id?: string }
+const { variant = 'corto', referencia, id = 'form-' + variant } = Astro.props;
+const perfiles = [['desarrolladora', 'Desarrolladora / constructora'], ['empresa', 'Empresa'], ['profesional', 'Arquitecto / ingeniero / instalador'], ['hogar', 'Hogar']];
+---
+<form class="lead-form" id={id} method="post" action="/api/contact" data-lead-form data-variant={variant} enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="formulario" value={variant} />
+  <div class="hp" aria-hidden="true"><label>No completar <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="form-grid">
+    <div class="field"><label for={`${id}-nombre`}>Nombre y apellido *</label><input class="input" id={`${id}-nombre`} name="nombre" autocomplete="name" required /></div>
+    <div class="field"><label for={`${id}-email`}>Email *</label><input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" required /></div>
+    <div class="field"><label for={`${id}-tel`}>Teléfono</label><input class="input" id={`${id}-tel`} name="telefono" type="tel" autocomplete="tel" /></div>
+
+    {variant !== 'servicio' && (
+      <div class="field"><label for={`${id}-perfil`}>Soy *</label>
+        <select class="select" id={`${id}-perfil`} name="perfil" required>
+          <option value="">Elegí una opción</option>
+          {perfiles.map(([v, l]) => <option value={v}>{l}</option>)}
+        </select>
+      </div>
+    )}
+
+    {variant === 'cotizar' && (<>
+      <div class="field"><label for={`${id}-espacio`}>Tipo de espacio</label>
+        <select class="select" id={`${id}-espacio`} name="espacio"><option value="">Elegí una opción</option>{['Edificio residencial', 'Hotel', 'Oficinas', 'Local / retail', 'Salud', 'Educación', 'Industria / logística', 'Vivienda'].map((o) => <option>{o}</option>)}</select>
+      </div>
+      <div class="field"><label for={`${id}-m2`}>Superficie aproximada (m²)</label><input class="input" id={`${id}-m2`} name="m2" inputmode="numeric" /></div>
+      <div class="field"><label for={`${id}-etapa`}>Etapa</label>
+        <select class="select" id={`${id}-etapa`} name="etapa"><option value="">Elegí una opción</option><option>Anteproyecto</option><option>En obra</option><option>Edificio existente</option></select>
+      </div>
+      <div class="field"><label for={`${id}-ubic`}>Ubicación</label><input class="input" id={`${id}-ubic`} name="ubicacion" placeholder="Ciudad o departamento" /></div>
+      <div class="field full"><label for={`${id}-file`}>Planos o pliego (opcional)</label><input class="input" id={`${id}-file`} name="archivo" type="file" accept=".pdf,.dwg,.jpg,.png,.zip" /><span class="hint">PDF, DWG o imágenes, hasta 10 MB.</span></div>
+    </>)}
+
+    {variant === 'corto' && (
+      <div class="field"><label for={`${id}-tipo`}>Tipo de proyecto</label>
+        <select class="select" id={`${id}-tipo`} name="espacio"><option value="">Elegí una opción</option>{['Edificio', 'Empresa / comercio', 'Bomba de calor para mi casa', 'Aire acondicionado para mi casa', 'Otro'].map((o) => <option>{o}</option>)}</select>
+      </div>
+    )}
+
+    {variant === 'servicio' && (<>
+      <div class="field"><label for={`${id}-tipo`}>Tipo de servicio *</label>
+        <select class="select" id={`${id}-tipo`} name="servicio" required><option value="">Elegí una opción</option><option>Mantenimiento preventivo</option><option>Falla / reparación</option><option>Repuesto o accesorio</option><option>Puesta en marcha</option></select>
+      </div>
+      <div class="field"><label for={`${id}-modelo`}>Equipo o modelo</label><input class="input" id={`${id}-modelo`} name="modelo" placeholder="Ej. DVM S2, Cassette 360, EHS Mono" /></div>
+      <div class="field"><label for={`${id}-dir`}>Dirección</label><input class="input" id={`${id}-dir`} name="direccion" autocomplete="street-address" /></div>
+      <div class="field"><label for={`${id}-urg`}>Urgencia</label>
+        <select class="select" id={`${id}-urg`} name="urgencia"><option>Normal</option><option>Alta: el equipo no funciona</option></select>
+      </div>
+    </>)}
+
+    {referencia && <div class="field full"><label for={`${id}-ref`}>Referencia</label><input class="input" id={`${id}-ref`} name="referencia" value={referencia} readonly /></div>}
+
+    <div class="field full"><label for={`${id}-msg`}>Mensaje{variant === 'servicio' ? ' *' : ''}</label><textarea class="textarea" id={`${id}-msg`} name="mensaje" required={variant === 'servicio'} placeholder={variant === 'servicio' ? 'Contanos qué pasa con el equipo' : 'Contanos brevemente tu proyecto'}></textarea></div>
+  </div>
+  <div class="form-foot">
+    <button class="btn btn-primary" type="submit">{variant === 'servicio' ? 'Solicitar servicio técnico' : variant === 'cotizar' ? 'Enviar pedido de cotización' : 'Enviar consulta'} <Icon name="arrow-right" class="arrow" /></button>
+    <a class="btn btn-outline" href={waLink(referencia ? `Hola, quiero consultar por un proyecto similar a ${referencia}.` : 'Hola, quiero hacer una consulta.')} target="_blank" rel="noopener" data-track="whatsapp_click">Escribir por WhatsApp</a>
+  </div>
+  <p class="form-note">Usamos tus datos solo para responder esta consulta. <a class="link" href="/legal/privacidad">Política de privacidad</a>.</p>
+  <p class="form-status" role="status" aria-live="polite" data-status></p>
+</form>
+
+<style>
+  .lead-form { display: grid; gap: 20px; }
+  .hp { position: absolute; left: -9999px; }
+  .form-foot { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>
+
+<script define:vars={{ email: site.email }}>
+  document.querySelectorAll('[data-lead-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector('[data-status]');
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true; status.dataset.state = ''; status.textContent = 'Enviando…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        if (!res.ok) throw new Error(String(res.status));
+        status.dataset.state = 'ok';
+        status.textContent = '¡Gracias! Recibimos tu consulta y te contactamos a la brevedad.';
+        const fd = new FormData(form);
+        window.dataLayer?.push({ event: 'lead_submit', perfil: fd.get('perfil') || fd.get('formulario') });
+        form.reset();
+      } catch {
+        status.dataset.state = 'error';
+        status.innerHTML = `No pudimos enviar el formulario. Escribinos a <a class="link" href="mailto:${email}">${email}</a> o por WhatsApp.`;
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>

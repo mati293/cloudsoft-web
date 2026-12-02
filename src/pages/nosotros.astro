@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SigTitle from '../components/SigTitle.astro';
+import Icon from '../components/Icon.astro';
+import Arc from '../components/Arc.astro';
+import Confirmar from '../components/Confirmar.astro';
+import { img } from '../data/images';
+import { showUnconfirmed } from '../data/site';
+import { getObras } from '../lib/proyectos';
+const obras = await getObras();
+const areas = [
+  ['calculator', 'Ventas e ingeniería', 'Nuestro equipo comercial desarrolla la ingeniería de cada proyecto: diseño, cálculo y presupuesto a medida, con las últimas tecnologías de la marca y acompañando los cambios propios de cada obra.'],
+  ['hard-hat', 'Operaciones', 'Un equipo de profesionales sigue la ejecución de cada obra e instalación. Conoce el producto, los procesos y a cada cliente, para que el sistema rinda como fue diseñado.'],
+  ['wrench', 'Post venta', 'Técnicos entrenados por Samsung para la puesta en marcha y el mantenimiento preventivo y correctivo. Repuestos y accesorios originales para asegurar el rendimiento de los equipos a largo plazo.'],
+];
+const pilares = [['Ingeniería', 'Análisis de obra, cálculo y diseño del sistema adecuado.'], ['Tecnología oficial', 'Línea completa Samsung: DVM S2, WindFree™, EHS, Chiller, ERV y controles.'], ['Ejecución', 'Un equipo de operaciones propio que sigue la obra.'], ['Post venta oficial', 'Técnicos entrenados por Samsung y repuestos originales.']];
+---
+<Base title="Nosotros" description="Cloudsoft es el representante oficial e importador de la línea de climatización Samsung en Uruguay. Diseñamos, ejecutamos y mantenemos proyectos térmicos.">
+  <PageHero label="Nosotros" strong="Ingeniería en climatización," light="con tecnología Samsung." text="En Cloudsoft somos el representante oficial e importador de la línea de climatización Samsung en Uruguay. Diseñamos, ejecutamos y mantenemos proyectos térmicos para edificios, empresas y hogares, con un mismo equipo de principio a fin." img={img.bannerDvm} alt="Unidades Samsung DVM S instaladas por Cloudsoft" pos="70% 50%" crumbs={[{ label: 'Nosotros', href: '/nosotros' }]} />
+
+  <section class="section">
+    <div class="container intro">
+      <div>
+        <p class="label">Quiénes somos</p>
+        <SigTitle strong="Un solo responsable," light="del cálculo al último mantenimiento." />
+      </div>
+      <div class="intro-text">
+        <p class="lead">Nuestra experiencia gira en torno a la elaboración, planificación y ejecución de proyectos térmicos industriales, residenciales y comerciales. No vendemos equipos sueltos: diseñamos sistemas completos y los acompañamos durante toda su vida útil.</p>
+        <div class="nums">
+          <div><span class="stat-num">{obras.length}</span><span class="label">obras publicadas</span></div>
+          <div><span class="stat-num">7</span><span class="label">líneas Samsung</span></div>
+          {showUnconfirmed && <div><span class="stat-num">+10</span><span class="label">años <Confirmar /></span></div>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-frost">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Cómo estamos organizados</p><SigTitle strong="Tres áreas," light="un mismo equipo." /></div></div>
+      <div class="grid grid-3">
+        {areas.map(([ic, t, d], i) => (
+          <article class="card area reveal" style={`transition-delay:${i * 100}ms`}><span class="area-ic"><Icon name={ic} size={28} /></span><h3 class="h3">{t}</h3><p>{d}</p></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container partner">
+      <div class="tile partner-img"><Image src={img.fVrfCapacity} alt="Unidades exteriores Samsung DVM en una azotea" widths={[480, 720]} sizes="(max-width: 900px) 100vw, 45vw" /></div>
+      <div class="partner-copy">
+        <Image src={img.logoColor} alt="Cloudsoft · Samsung Official Partner" width={220} class="plogo" />
+        <p class="label">Partner oficial Samsung</p>
+        <h2 class="h2">Samsung es la tecnología. La ingeniería y el compromiso son nuestros.</h2>
+        <p class="lead">Como representante oficial e importador, trabajamos con toda la gama de climatización Samsung, con acceso directo a capacitación, soporte de fábrica y repuestos originales. Samsung Uruguay deriva a Cloudsoft la atención de proyectos de climatización.</p>
+        <ul class="pil">{pilares.map(([t, d]) => <li><Icon name="check" size={20} /><span><strong>{t}.</strong> {d}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {showUnconfirmed && (
+    <section class="section-tight bg-frost">
+      <div class="container">
+        <p class="label">Equipo <Confirmar /></p>
+        <div class="team">
+          {['Marcelo Zador', 'Aldo Aszyn'].map((n) => <div class="person card"><span class="avatar"><Icon name="user" size={28} /></span><strong>{n}</strong><span class="label">Cargo a confirmar</span></div>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container center">
+      <Arc class="carc" />
+      <SigTitle strong="Conocé" light="nuestras obras." />
+      <div class="btn-row cbtn"><a class="btn btn-primary" href="/proyectos">Ver proyectos</a><a class="btn btn-outline" href="/contacto">Contacto</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .intro { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 5vw, 80px); }
+  .intro .h2 { margin-top: 10px; }
+  .nums { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 36px; }
+  .nums > div { display: grid; gap: 8px; }
+  .area { display: grid; gap: 12px; align-content: start; }
+  .area-ic { width: 56px; height: 56px; border-radius: 50%; background: var(--cs-frost); color: var(--cs-navy); display: grid; place-items: center; }
+  .area p { color: var(--cs-steel); }
+  .partner { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .partner-img { aspect-ratio: 1; }
+  .partner-copy { display: grid; gap: 16px; justify-items: start; }
+  .partner-copy :global(.plogo) { width: 200px; height: auto; }
+  .partner-copy .h2 { font-weight: 600; }
+  .pil { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 12px; }
+  .pil li { display: flex; gap: 10px; align-items: flex-start; } .pil :global(svg) { flex: none; color: var(--cs-soft-600); margin-top: 3px; }
+  .team { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
+  .person { display: grid; gap: 6px; justify-items: start; min-width: 240px; }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--cs-frost); display: grid; place-items: center; color: var(--cs-steel); margin-bottom: 8px; }
+  .center { text-align: center; display: grid; justify-items: center; }
+  .center :global(.carc) { width: 260px; height: 26px; margin-bottom: 12px; }
+  .cbtn { margin-top: 28px; justify-content: center; }
+  @media (max-width: 900px) { .intro, .partner { grid-template-columns: 1fr; } }
+</style>

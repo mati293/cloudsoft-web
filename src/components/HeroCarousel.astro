@@ -1,0 +1,144 @@
+---
+// Carrusel hero a pantalla completa (patrón de samsung.com): imagen grande, texto a la izquierda,
+// botones píldora, indicadores con progreso y botón de pausa. Respeta prefers-reduced-motion.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Arc from './Arc.astro';
+
+export type Slide = {
+  label: string;
+  strong: string;
+  light: string;
+  text: string;
+  img: ImageMetadata;
+  imgMo?: ImageMetadata;
+  alt: string;
+  ctas: { label: string; href: string; kind?: 'primary' | 'light' | 'outline' | 'heat' }[];
+  tone?: 'dark' | 'light';
+  pos?: string;
+};
+interface Props { slides: Slide[]; footer?: boolean }
+const { slides } = Astro.props;
+---
+<section class="hero" aria-roledescription="carrusel" aria-label="Destacados">
+  <div class="hero-track">
+    {slides.map((s, i) => (
+      <article class:list={['hero-slide', s.tone === 'light' ? 'tone-light' : 'tone-dark', { active: i === 0 }]} aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
+        <picture>
+          {s.imgMo && <source media="(max-width: 720px)" srcset={s.imgMo.src} />}
+          <Image src={s.img} alt={s.alt} widths={[720, 1080, 1440]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} style={s.pos ? `object-position:${s.pos}` : undefined} />
+        </picture>
+        <div class="hero-veil" />
+        <div class="container hero-copy">
+          <p class="label">{s.label}</p>
+          {i === 0 ? <h1 class="sig display-l"><b>{s.strong}</b> <span class="lt">{s.light}</span></h1> : <h2 class="sig display-l"><b>{s.strong}</b> <span class="lt">{s.light}</span></h2>}
+          <Arc class="hero-arc" dark={s.tone !== 'light'} />
+          <p class="hero-text">{s.text}</p>
+          <div class="btn-row">
+            {s.ctas.map((c) => (
+              <a href={c.href} class:list={['btn', `btn-${c.kind ?? 'primary'}`]} tabindex={i === 0 ? undefined : -1}>
+                {c.label}{c.kind !== 'outline' && <Icon name="arrow-right" class="arrow" />}
+              </a>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  {slides.length > 1 && (
+    <div class="container hero-ctrl">
+      <div class="hero-dots" role="tablist" aria-label="Elegir diapositiva">
+        {slides.map((s, i) => (
+          <button role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`${s.strong} ${s.light}`} data-dot={i}><span /></button>
+        ))}
+      </div>
+      <button class="hero-pause" aria-label="Pausar carrusel" data-pause><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
+    </div>
+  )}
+  <slot />
+</section>
+
+<style>
+  .hero { position: relative; background: var(--cs-navy-900); color: #fff; overflow: hidden; }
+  .hero-track { display: grid; }
+  .hero-slide { grid-area: 1 / 1; position: relative; min-height: clamp(560px, 82vh, 780px); display: flex; align-items: center; opacity: 0; visibility: hidden; transition: opacity 900ms var(--cs-ease-in-out), visibility 0s linear 900ms; }
+  .hero-slide.active { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .hero-slide picture, .hero-slide picture :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-slide.active picture :global(img) { animation: kb 9s var(--cs-ease-out) both; }
+  @keyframes kb { from { transform: scale(1.06); } to { transform: scale(1); } }
+  .hero-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,20,102,.82) 0%, rgba(0,20,102,.55) 38%, rgba(0,20,102,0) 72%), var(--cs-air); }
+  .tone-light .hero-veil { background: linear-gradient(90deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.7) 38%, rgba(255,255,255,0) 70%); }
+  .hero-copy { position: relative; z-index: 1; padding-block: 72px 120px; }
+  .hero-copy > * { max-width: 620px; }
+  .hero-copy .label { color: var(--cs-cyan-200); }
+  .hero-copy h1, .hero-copy h2 { color: #fff; margin-top: 18px; }
+  .tone-light .hero-copy h1, .tone-light .hero-copy h2 { color: var(--cs-navy-900); }
+  .tone-light .hero-copy .label { color: var(--cs-heat-text); }
+  .tone-light .hero-text { color: var(--cs-ink); }
+  .hero-copy :global(.hero-arc) { width: min(420px, 80%); height: 28px; margin: 8px 0 4px -4px; }
+  .hero-text { font-size: var(--cs-text-body-l); color: rgba(255,255,255,.88); margin: 8px 0 32px; max-width: 52ch; }
+  .tone-dark :global(.btn-outline) { color: #fff; }
+  .tone-dark :global(.btn-outline:hover) { background: #fff; color: var(--cs-navy-900); border-color: #fff; }
+
+  .hero-ctrl { position: absolute; left: 0; right: 0; bottom: 36px; z-index: 2; display: flex; align-items: center; gap: 14px; }
+  .hero-dots { display: flex; gap: 8px; }
+  .hero-dots button { width: 44px; height: 24px; padding: 0; background: none; border: 0; cursor: pointer; display: grid; align-items: center; }
+  .hero-dots span { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); position: relative; overflow: hidden; }
+  .hero-dots span::after { content: ''; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+  .hero-dots [aria-selected='true'] span::after { animation: prog var(--hero-dur, 7s) linear forwards; }
+  .hero.paused .hero-dots [aria-selected='true'] span::after { animation-play-state: paused; }
+  @keyframes prog { to { transform: scaleX(1); } }
+  .hero-pause { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,20,102,.3); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .hero-pause :global(.i-play) { display: none; }
+  .hero.paused .hero-pause :global(.i-play) { display: block; }
+  .hero.paused .hero-pause :global(.i-pause) { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide.active picture :global(img) { animation: none; }
+    .hero-dots [aria-selected='true'] span::after { animation: none; transform: scaleX(1); }
+  }
+  @media (max-width: 720px) {
+    .hero-slide { align-items: flex-end; min-height: 640px; }
+    .hero-veil { background: linear-gradient(180deg, rgba(0,20,102,.1) 0%, rgba(0,20,102,.55) 45%, rgba(0,20,102,.92) 100%); }
+    .tone-light .hero-veil { background: linear-gradient(180deg, rgba(255,255,255,0) 20%, rgba(255,255,255,.85) 55%, #fff 100%); }
+    .hero-copy { padding-block: 40px 96px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.hero').forEach((hero) => {
+    const slides = [...hero.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const pauseBtn = hero.querySelector<HTMLButtonElement>('[data-pause]');
+    if (slides.length < 2) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DUR = 7000;
+    hero.style.setProperty('--hero-dur', DUR + 'ms');
+    let idx = 0, timer: number | undefined, paused = reduce;
+    if (paused) hero.classList.add('paused');
+    const go = (n: number) => {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === idx;
+        s.classList.toggle('active', on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        s.querySelectorAll('a').forEach((a) => (on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+      });
+      dots.forEach((d, i) => {
+        d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        const sp = d.querySelector('span'); if (sp) { sp.replaceWith(sp.cloneNode(true)); }
+      });
+      schedule();
+    };
+    const schedule = () => { clearTimeout(timer); if (!paused) timer = window.setTimeout(() => go(idx + 1), DUR); };
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      hero.classList.toggle('paused', paused);
+      pauseBtn.setAttribute('aria-label', paused ? 'Reproducir carrusel' : 'Pausar carrusel');
+      schedule();
+    });
+    hero.addEventListener('focusin', () => clearTimeout(timer));
+    hero.addEventListener('focusout', schedule);
+    schedule();
+  });
+</script>

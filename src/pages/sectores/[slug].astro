@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ObraCard from '../../components/ObraCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import SigTitle from '../../components/SigTitle.astro';
+import Icon from '../../components/Icon.astro';
+import { lineaProducto, sectorImagen } from '../../data/images';
+import { lineas, sectorPages } from '../../data/site';
+import { getObras } from '../../lib/proyectos';
+import { sectorCover } from '../../lib/sectores';
+
+export function getStaticPaths() {
+  return sectorPages.map((s) => ({ params: { slug: s.slug }, props: { sector: s } }));
+}
+const { sector } = Astro.props as { sector: (typeof sectorPages)[number] };
+const all = await getObras();
+const obras = all.filter((o) => sector.ids.includes(o.data.sector));
+const cover = all.find((o) => o.data.slug === sectorCover[sector.slug])?.data.portada;
+const heroImg = sectorImagen[sector.imagen] ?? cover;
+const sis = lineas.filter((l) => sector.sistemas.includes(l.id));
+---
+<Base title={`Climatización para ${sector.nombre.toLowerCase()}`} description={`Climatización para ${sector.nombre.toLowerCase()} en Uruguay con tecnología Samsung. ${sector.bajada}`} ogImage={cover ?? heroImg}>
+  <PageHero label={sector.nombre} strong={sector.titulo[0]} light={sector.titulo[1]} text={sector.bajada} img={heroImg} alt={sector.nombre}
+    crumbs={[{ label: 'Sectores', href: '/sectores' }, { label: sector.nombre, href: `/sectores/${sector.slug}` }]}
+    ctas={[{ label: 'Solicitar visita técnica', href: '#contacto', kind: 'light' }, ...(obras.length ? [{ label: `Ver ${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}`, href: '#obras', kind: 'outline' }] : [])]} />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Lo que necesita el sector</p><SigTitle strong="Pensado" light={`para ${sector.nombre.toLowerCase()}.`} /></div></div>
+      <div class="grid grid-3">
+        {sector.necesidades.map(([t, d], i) => (
+          <div class="need card-frost reveal"><span class="need-ic"><Icon name={['shield-check', 'sliders-horizontal', 'leaf'][i]} size={26} /></span><h3>{t}</h3><p>{d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {obras.length > 0 && (
+    <section class="section bg-frost" id="obras">
+      <div class="container">
+        <div class="section-head"><div><p class="label">Proyectos</p><SigTitle strong="Obras" light={`de ${sector.nombre.toLowerCase()}`} /></div>
+          <a class="link-arrow" href={`/proyectos?sector=${sector.ids.join(',')}`}><span>Ver en Proyectos</span><Icon name="arrow-right" /></a></div>
+        <div class="grid grid-3">{obras.slice(0, 9).map((o) => <ObraCard obra={o} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="label">Soluciones recomendadas</p><SigTitle strong="Sistemas" light="que usamos." /></div></div>
+      <div class="sis">
+        {sis.map((l) => (
+          <a class="sis-item" href={`/soluciones/${l.slug}`}>
+            <span class="sis-img"><Image src={lineaProducto[l.id]} alt="" width={120} /></span>
+            <strong>{l.nombre}</strong><small>{l.bajada}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-frost" id="contacto">
+    <div class="container cta">
+      <div><p class="label">{sector.nombre}</p><SigTitle strong="Solicitar" light="visita técnica." /><p class="lead">Relevamos el espacio y te presentamos una propuesta de ingeniería.</p></div>
+      <div class="card"><LeadForm variant="cotizar" referencia={sector.nombre} id="f-sec" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .need { display: grid; gap: 10px; align-content: start; }
+  .need-ic { width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--cs-navy); display: grid; place-items: center; margin-bottom: 6px; }
+  .need h3 { font-size: 20px; font-weight: 600; } .need p { color: var(--cs-steel); }
+  .sis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .sis-item { display: grid; gap: 8px; text-decoration: none; padding: 20px; border-radius: 20px; border: 1px solid var(--cs-mist); transition: border-color var(--cs-dur-fast), box-shadow var(--cs-dur-base); }
+  .sis-item:hover { border-color: var(--cs-soft); box-shadow: var(--cs-shadow-md); }
+  .sis-img { aspect-ratio: 4 / 3; border-radius: 14px; background: var(--cs-frost); display: grid; place-items: center; margin-bottom: 6px; }
+  .sis-img :global(img) { width: 60%; height: 80%; object-fit: contain; mix-blend-mode: multiply; }
+  .sis-item small { color: var(--cs-steel); font-size: 14px; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin-top: 16px; }
+  @media (max-width: 1000px) { .sis { grid-template-columns: 1fr 1fr; } .cta { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .sis { grid-template-columns: 1fr; } }
+</style>

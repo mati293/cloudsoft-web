@@ -1,0 +1,73 @@
+/* Cloudsoft — design tokens (fuente: design/tokens.json) */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Marca */
+  --cs-navy: #0024A8;
+  --cs-navy-900: #001466;
+  --cs-navy-700: #001A86;
+  --cs-soft: #007EEB;
+  --cs-soft-600: #006BCB;
+  --cs-cyan: #00A4E7;
+  --cs-cyan-200: #7FD3F5;
+
+  /* Neutros */
+  --cs-ink: #0B0F1A;
+  --cs-steel: #5B6577;
+  --cs-line: #D5DCE6;
+  --cs-mist: #E6ECF4;
+  --cs-frost: #F4F7FB;
+  --cs-white: #FFFFFF;
+
+  /* Funcionales */
+  --cs-heat: #E5572B;
+  --cs-heat-text: #C94A21;
+  --cs-success: #00873C;
+  --cs-whatsapp: #25D366;
+
+  /* Degradados */
+  --cs-arc: linear-gradient(90deg, #0024A8 0%, #0024A8 45%, #0061C0 62%, #009CDD 78%, #00A4E7 85%, #0A6AE5 100%);
+  --cs-arc-dark: linear-gradient(90deg, #001466 0%, #0024A8 40%, #00A4E7 100%);
+  --cs-air: radial-gradient(120% 80% at 80% 0%, rgba(0,164,231,.18) 0%, rgba(0,36,168,0) 60%);
+
+  /* Tipografía */
+  --cs-font-display: 'Sora', 'Montserrat', system-ui, sans-serif;
+  --cs-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cs-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --cs-text-display-xl: clamp(3rem, 6vw + 1rem, 6rem);
+  --cs-text-display-l: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+  --cs-text-h1: clamp(2.25rem, 3vw + 1rem, 3.5rem);
+  --cs-text-h2: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+  --cs-text-h3: 1.5rem;
+  --cs-text-h4: 1.25rem;
+  --cs-text-body-l: 1.1875rem;
+  --cs-text-body: 1rem;
+  --cs-text-small: 0.875rem;
+  --cs-text-label: 0.75rem;
+
+  /* Espaciado */
+  --cs-space-1: 4px;  --cs-space-2: 8px;  --cs-space-3: 12px; --cs-space-4: 16px;
+  --cs-space-5: 24px; --cs-space-6: 32px; --cs-space-7: 48px; --cs-space-8: 64px;
+  --cs-space-9: 96px; --cs-space-10: 128px; --cs-space-11: 160px;
+
+  /* Radios y sombras */
+  --cs-radius-sm: 4px; --cs-radius-md: 8px; --cs-radius-lg: 16px; --cs-radius-pill: 999px;
+  --cs-shadow-sm: 0 1px 2px rgba(11,15,26,.06);
+  --cs-shadow-md: 0 8px 24px -8px rgba(0,36,168,.18);
+  --cs-shadow-lg: 0 24px 48px -16px rgba(0,20,102,.28);
+
+  /* Layout */
+  --cs-container: 1280px;
+  --cs-container-wide: 1440px;
+  --cs-gutter: clamp(20px, 4vw, 48px);
+
+  /* Movimiento */
+  --cs-ease-out: cubic-bezier(.22,1,.36,1);
+  --cs-ease-in-out: cubic-bezier(.65,0,.35,1);
+  --cs-dur-fast: 150ms; --cs-dur-base: 250ms; --cs-dur-slow: 600ms; --cs-dur-arc: 1200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --cs-dur-fast: 0ms; --cs-dur-base: 0ms; --cs-dur-slow: 0ms; --cs-dur-arc: 0ms; }
+}

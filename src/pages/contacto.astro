@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Confirmar from '../components/Confirmar.astro';
+import { showUnconfirmed, site, waLink } from '../data/site';
+---
+<Base title="Contacto" description="Contactá a Cloudsoft: cotización de proyectos de climatización Samsung, bomba de calor y servicio técnico. Libertad 2529, Montevideo. Tel. 2709 3737.">
+  <PageHero label="Contacto" strong="Hablemos" light="de tu proyecto." text="Cotizaciones, consultas técnicas y servicio. Te respondemos a la brevedad." crumbs={[{ label: 'Contacto', href: '/contacto' }]} />
+  <section class="section">
+    <div class="container cgrid">
+      <div class="card-frost"><h2 class="h3 mb">Cotizar proyecto</h2><LeadForm variant="cotizar" id="f-contacto" /></div>
+      <aside class="info">
+        <a class="ci" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click"><span class="ci-ic wa"><Icon name="message-circle" /></span><span><small>WhatsApp</small><strong>{site.whatsapp}</strong></span></a>
+        <a class="ci" href={site.phoneHref}><span class="ci-ic"><Icon name="phone" /></span><span><small>Teléfono</small><strong>{site.phone}</strong></span></a>
+        <a class="ci" href={`mailto:${site.email}`}><span class="ci-ic"><Icon name="mail" /></span><span><small>Email</small><strong>{site.email}</strong></span></a>
+        <a class="ci" href={site.mapsUrl} target="_blank" rel="noopener"><span class="ci-ic"><Icon name="map-pin" /></span><span><small>Oficina</small><strong>{site.address}, {site.city}</strong></span></a>
+        {showUnconfirmed && <div class="ci"><span class="ci-ic"><Icon name="clock" /></span><span><small>Horario</small><strong><Confirmar>Lunes a viernes, 9 a 18 h</Confirmar></strong></span></div>}
+        <a class="map tile" href={site.mapsUrl} target="_blank" rel="noopener" aria-label="Ver la oficina en Google Maps">
+          <svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" fill="#E6ECF4"/><path d="M0 150 L400 90 M60 0 L140 220 M260 0 L300 220 M0 60 L400 40" stroke="#fff" stroke-width="10"/><path d="M0 200 Q 200 120 400 170" stroke="#D5DCE6" stroke-width="18" fill="none"/></svg>
+          <span class="pin"><Icon name="map-pin" size={28} /></span>
+          <span class="chip chip-glass maplabel">Ver en Google Maps</span>
+        </a>
+        <a class="link-arrow" href="/servicio-tecnico#solicitud"><span>¿Necesitás servicio técnico?</span><Icon name="arrow-right" /></a>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .cgrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .mb { margin-bottom: 24px; }
+  .info { display: grid; gap: 12px; }
+  .ci { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 16px; border: 1px solid var(--cs-mist); text-decoration: none; }
+  a.ci:hover { border-color: var(--cs-soft); }
+  .ci-ic { width: 48px; height: 48px; border-radius: 50%; background: var(--cs-frost); color: var(--cs-navy); display: grid; place-items: center; flex: none; }
+  .ci-ic.wa { background: var(--cs-whatsapp); color: #fff; }
+  .ci small { display: block; color: var(--cs-steel); font-size: 13px; }
+  .map { display: block; aspect-ratio: 400 / 220; margin-top: 8px; }
+  .map svg { width: 100%; height: 100%; }
+  .pin { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); color: var(--cs-navy); }
+  .maplabel { position: absolute; left: 16px; bottom: 16px; }
+  @media (max-width: 1000px) { .cgrid { grid-template-columns: 1fr; } }
+</style>

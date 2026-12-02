@@ -1,0 +1,91 @@
+{
+  "$note": "Líneas Samsung disponibles en Uruguay según samsung.com/uy/business/system-air-conditioners (relevado 01/12/2026). Los textos son propios, no copiados. Validar el line-up vigente con el cliente.",
+  "lineas": [
+    {
+      "id": "vrf",
+      "slug": "vrf-dvm",
+      "nombre": "Sistemas VRF DVM",
+      "bajada": "Climatización central para edificios completos, con control individual por ambiente.",
+      "familias": ["DVM S2", "DVM S", "DVM S Eco", "DVM S Water"],
+      "unidades_interiores": ["Cassette 360", "Cassette WindFree™", "Ducto", "Consola", "Techo", "Pared WindFree™", "Hydro Unit"],
+      "datos_clave": [
+        { "valor": "220 m", "label": "longitud máxima de tubería" },
+        { "valor": "110 m", "label": "desnivel máximo entre unidades" },
+        { "valor": "Flash Injection", "label": "calefacción estable a baja temperatura" }
+      ],
+      "sectores": ["edificio", "hotel", "oficinas", "salud", "educacion"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/vrf-dvm/"
+    },
+    {
+      "id": "ehs",
+      "slug": "bomba-de-calor",
+      "nombre": "Bomba de calor aire-agua EHS",
+      "bajada": "Calefacción y agua caliente eléctrica y eficiente, para losa radiante o radiadores.",
+      "familias": ["EHS Mono", "EHS Split", "EHS TDM Plus"],
+      "datos_clave": [
+        { "valor": "hasta 3×", "label": "más eficiente que la calefacción tradicional (Samsung)" },
+        { "valor": "4,5–5 kW", "label": "térmicos por kW eléctrico (declarado por Cloudsoft en prensa) {{CONFIRMAR}}" },
+        { "valor": "1–2 días", "label": "de instalación típica {{CONFIRMAR}}" }
+      ],
+      "sectores": ["hogar", "edificio", "hotel"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/air-to-water-heating-ehs/"
+    },
+    {
+      "id": "comercial",
+      "slug": "comercial",
+      "nombre": "Climatización comercial",
+      "bajada": "Equipos split de gran capacidad para locales, oficinas y retail.",
+      "familias": ["Cassette 4 vías WindFree™", "Cassette 360", "Cassette 1 vía", "Ducto", "Piso-techo"],
+      "datos_clave": [
+        { "valor": "WindFree™", "label": "aire en calma, sin corrientes directas" },
+        { "valor": "360°", "label": "distribución uniforme del aire" }
+      ],
+      "sectores": ["shopping", "oficinas", "grandes-superficies", "educacion"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/single-split-cac/"
+    },
+    {
+      "id": "residencial",
+      "slug": "residencial",
+      "nombre": "Residencial y Multi Split",
+      "bajada": "Confort silencioso para el hogar, con una unidad exterior para varios ambientes.",
+      "familias": ["Split de pared WindFree™", "Multi Split (FJM)"],
+      "sectores": ["hogar"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/residential/"
+    },
+    {
+      "id": "chiller",
+      "slug": "chiller",
+      "nombre": "DVM Chiller",
+      "bajada": "Agua fría para procesos industriales y grandes edificios, con la eficiencia de la plataforma DVM.",
+      "familias": ["DVM Chiller"],
+      "sectores": ["grandes-superficies", "salud", "industria"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/chiller/"
+    },
+    {
+      "id": "ventilacion",
+      "slug": "ventilacion",
+      "nombre": "Ventilación y renovación de aire",
+      "bajada": "Aire exterior renovado y filtrado, recuperando energía, más integración con unidades de tratamiento de aire (AHU).",
+      "familias": ["ERV", "Kit AHU para DVM"],
+      "sectores": ["oficinas", "salud", "educacion", "hotel"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/ventilation-erv/"
+    },
+    {
+      "id": "control",
+      "slug": "control",
+      "nombre": "Control y gestión inteligente",
+      "bajada": "Monitoreo y control centralizado de todo el sistema, local o remoto.",
+      "familias": ["Controles individuales", "Control centralizado", "DMS 2.5", "S-NET 3", "SmartThings Pro", "Gateways BACnet / LonWorks"],
+      "datos_clave": [
+        { "valor": "256", "label": "unidades interiores por red DMS" }
+      ],
+      "sectores": ["edificio", "hotel", "oficinas", "salud"],
+      "fuente": "https://www.samsung.com/uy/business/system-air-conditioners/controls/"
+    }
+  ],
+  "tecnologias": [
+    { "id": "windfree", "nombre": "WindFree™", "descripcion": "Distribuye el aire a muy baja velocidad (aire en calma ≤0,15 m/s según ASHRAE) para enfriar sin corrientes directas." },
+    { "id": "360", "nombre": "360 Cassette", "descripcion": "Difusión circular que reduce zonas sin climatizar y se integra a cielorrasos de diseño." },
+    { "id": "smartthings-pro", "nombre": "SmartThings Pro", "descripcion": "Plataforma para centralizar monitoreo y control, ver datos en tiempo real y anticipar incidencias." }
+  ]
+}

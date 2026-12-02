@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Arc from './Arc.astro';
+interface Props {
+  label: string; strong: string; light: string; text?: string;
+  img?: ImageMetadata; alt?: string; pos?: string;
+  ctas?: { label: string; href: string; kind?: string; track?: string }[];
+  heat?: boolean; crumbs?: { label: string; href: string }[];
+}
+const { label, strong, light, text, img, alt = '', pos, ctas = [], heat = false, crumbs = [] } = Astro.props;
+---
+<section class:list={['phero', img ? 'phero-img' : 'phero-plain', { heat }]}>
+  {img && <Image src={img} alt={alt} widths={[720, 1080, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" class="phero-bg" style={pos ? `object-position:${pos}` : undefined} />}
+  {img && <div class="phero-veil" />}
+  <div class="container phero-copy">
+    {crumbs.length > 0 && (
+      <nav aria-label="Ruta" class="crumbs"><ol>
+        <li><a href="/">Inicio</a></li>
+        {crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+      </ol></nav>
+    )}
+    <p class="label">{label}</p>
+    <h1 class="sig display-l"><b>{strong}</b> <span class="lt">{light}</span></h1>
+    <Arc class="phero-arc" dark={!!img} />
+    {text && <p class="phero-text">{text}</p>}
+    {ctas.length > 0 && <div class="btn-row">{ctas.map((c) => <a href={c.href} class={`btn btn-${c.kind ?? 'primary'}`} data-track={c.track}>{c.label}{c.kind !== 'outline' && <Icon name="arrow-right" class="arrow" />}</a>)}</div>}
+    <slot />
+  </div>
+</section>
+<style>
+  .phero { position: relative; overflow: hidden; }
+  .phero-img { min-height: clamp(440px, 62vh, 620px); display: flex; align-items: flex-end; background: var(--cs-navy-900); color: #fff; }
+  .phero-plain { background: var(--cs-frost); background-image: radial-gradient(120% 80% at 90% 0%, rgba(0,164,231,.12) 0%, rgba(0,36,168,0) 60%); }
+  .phero :global(.phero-bg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .phero-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,20,102,.85) 0%, rgba(0,20,102,.5) 45%, rgba(0,20,102,.1) 80%), linear-gradient(0deg, rgba(0,20,102,.5), rgba(0,20,102,0) 50%); }
+  .phero-copy { position: relative; z-index: 1; padding-block: clamp(56px, 8vw, 96px); }
+  .phero-copy > * { max-width: 680px; }
+  .phero-img h1 { color: #fff; }
+  .phero h1 { margin-top: 14px; font-size: var(--cs-text-h1); }
+  @media (min-width: 900px) { .phero h1 { font-size: clamp(2.5rem, 3vw + 1rem, 4rem); } }
+  .phero-img .label { color: var(--cs-cyan-200); }
+  .heat .label { color: #FFB59B; }
+  .phero-plain.heat .label { color: var(--cs-heat-text); }
+  .phero :global(.phero-arc) { width: min(380px, 80%); height: 26px; margin: 6px 0 0 -4px; }
+  .phero-text { font-size: var(--cs-text-body-l); margin: 8px 0 28px; color: var(--cs-steel); max-width: 58ch; }
+  .phero-img .phero-text { color: rgba(255,255,255,.88); }
+  .phero-img :global(.btn-outline) { color: #fff; }
+  .phero-img :global(.btn-outline:hover) { background: #fff; color: var(--cs-navy-900); }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 24px; font-size: 13px; }
+  .crumbs li + li::before { content: '/'; margin-right: 6px; opacity: .5; }
+  .crumbs a { text-decoration: none; opacity: .8; }
+  .crumbs a:hover { opacity: 1; text-decoration: underline; }
+</style>

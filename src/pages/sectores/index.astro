@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { img } from '../../data/images';
+import { sectorPages } from '../../data/site';
+import { getObras } from '../../lib/proyectos';
+import { sectorCover } from '../../lib/sectores';
+const obras = await getObras();
+const bySlug = Object.fromEntries(obras.map((o) => [o.data.slug, o]));
+---
+<Base title="Sectores" description="Climatización para hotelería, edificios residenciales, oficinas, retail, salud y educación en Uruguay, con tecnología Samsung y obras que lo demuestran.">
+  <PageHero label="Sectores" strong="Cada espacio," light="su clima." text="Cada rubro tiene sus prioridades: silencio, continuidad operativa, eficiencia o valor de reventa. Diseñamos para cada una." img={img.kvChiller} alt="Edificios corporativos" crumbs={[{ label: 'Sectores', href: '/sectores' }]} />
+  <section class="section">
+    <div class="container sec-grid">
+      {sectorPages.map((s, i) => {
+        const n = obras.filter((o) => s.ids.includes(o.data.sector)).length;
+        const cover = bySlug[sectorCover[s.slug]]?.data.portada;
+        return (
+          <a href={`/sectores/${s.slug}`} class="tile tile-veil sec reveal" style={`transition-delay:${(i % 3) * 80}ms`}>
+            {cover && <Image src={cover} alt="" widths={[480, 800]} sizes="(max-width: 700px) 100vw, 33vw" />}
+            <div class="tile-body">
+              {n > 0 && <p class="label cnt">{n} {n === 1 ? 'obra' : 'obras'}</p>}
+              <h2 class="h3">{s.nombre}</h2>
+              <p>{s.bajada}</p>
+              <span class="go"><Icon name="arrow-right" size={20} /></span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</Base>
+<style>
+  .sec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sec { aspect-ratio: 4 / 5; display: block; text-decoration: none; }
+  .sec .tile-body p:not(.label) { color: rgba(255,255,255,.85); font-size: 14.5px; margin-top: 8px; padding-right: 48px; }
+  .cnt { color: var(--cs-cyan-200) !important; margin-bottom: 8px; }
+  .go { position: absolute; right: 24px; bottom: 24px; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--cs-navy); display: grid; place-items: center; }
+  @media (max-width: 1000px) { .sec-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .sec-grid { grid-template-columns: 1fr; } .sec { aspect-ratio: 4 / 3; } }
+</style>

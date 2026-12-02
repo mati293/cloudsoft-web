@@ -1,0 +1,12 @@
+---
+// Texto pendiente de validación del cliente ({{CONFIRMAR}}).
+// En desarrollo / vista previa: se muestra con badge amarillo. En producción: se oculta (o se muestra `fallback`).
+import { showUnconfirmed } from '../data/site';
+interface Props { fallback?: string; badge?: boolean }
+const { fallback, badge = true } = Astro.props;
+---
+{showUnconfirmed ? (
+  <span class="cf"><slot />{badge && <span class="confirmar" title="Dato a confirmar con el cliente">Confirmar</span>}</span>
+) : fallback ? (
+  <Fragment set:html={fallback} />
+) : null}

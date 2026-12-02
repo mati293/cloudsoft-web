@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import SigTitle from '../../components/SigTitle.astro';
+import Icon from '../../components/Icon.astro';
+import Confirmar from '../../components/Confirmar.astro';
+import { img, producto } from '../../data/images';
+import { showUnconfirmed, waLink } from '../../data/site';
+import { soluciones } from '../../data/soluciones';
+import cfg from '../../data/ehs-simulator.json';
+
+const modelos = soluciones.ehs.modelos;
+const faqs = [
+  ['¿Hace ruido?', 'La unidad exterior funciona a un nivel sonoro similar al de un aire acondicionado moderno y se ubica en un patio, azotea o balcón. Dentro de la casa no hay ruido de combustión ni de quemadores.'],
+  ['¿Qué mantenimiento necesita?', 'Una revisión anual del circuito hidráulico y la unidad exterior, mucho más simple que el de una caldera: no hay quemador, chimenea ni combustible.'],
+  ['¿Sirve también para agua caliente?', 'Sí. Puede producir agua caliente sanitaria con un tanque acumulador y, en los modelos compatibles, también refrigerar en verano.'],
+  ['¿Funciona en el invierno uruguayo?', 'Sí. Las bombas de calor EHS están diseñadas para trabajar con temperaturas bajo cero; en el clima de Uruguay operan con muy buen rendimiento durante todo el invierno.'],
+  ['¿Necesito losa radiante?', 'Funciona con losa radiante, radiadores o fan coils. Si hoy tenés calefacción por agua, en la mayoría de los casos se aprovecha la instalación existente.'],
+  ['¿Qué garantía tiene?', 'Garantía oficial Samsung, con instalación, puesta en marcha y post venta de Cloudsoft como representante oficial.'],
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const sistemas = [['gas_natural', 'Gas por cañería'], ['supergas', 'Supergás (garrafa / granel)'], ['gasoil', 'Gasoil'], ['electrico_resistivo', 'Eléctrico (estufas, caloventiladores)'], ['lena', 'Leña']];
+---
+<Base title="Bomba de calor EHS" description="Calefacción por bomba de calor aire-agua Samsung EHS en Uruguay. Hasta 3 veces más eficiente que la calefacción tradicional. Calculá tu ahorro frente al gas, supergás o gasoil." ogImage={img.kvEhs} schema={faqSchema} waMessage="Hola, quiero información sobre bombas de calor">
+  <PageHero heat label="Bomba de calor aire-agua EHS" strong="Calefacción eléctrica," light="hasta 3 veces más eficiente." text="La bomba de calor toma la energía del aire exterior y la lleva al agua de tu losa radiante o radiadores. Sin combustión, sin garrafas y con menos gasto." img={img.kvEhs} alt="Living calefaccionado con bomba de calor" crumbs={[{ label: 'Soluciones', href: '/soluciones' }, { label: 'Bomba de calor', href: '/soluciones/bomba-de-calor' }]}
+    ctas={[{ label: 'Calcular mi ahorro', href: '#simulador', kind: 'heat' }, { label: 'Hablar con un asesor', href: waLink('Hola, quiero información sobre bombas de calor'), kind: 'outline', track: 'whatsapp_click' }]} />
+
+  <!-- Cómo funciona -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center"><p class="label heat">Cómo funciona</p><SigTitle strong="Del aire" light="a tu casa, en 3 pasos." /></div>
+      <div class="how">
+        <svg class="how-svg" viewBox="0 0 900 120" aria-hidden="true">
+          <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#00A4E7"/><stop offset=".55" stop-color="#0061C0"/><stop offset="1" stop-color="#E5572B"/></linearGradient></defs>
+          <path class="flow" d="M60 80 C 220 10, 300 10, 450 60 S 700 110, 840 40" fill="none" stroke="url(#hg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 10" />
+        </svg>
+        {[
+          ['wind', '01', 'Capta calor del aire', 'La unidad exterior extrae energía del aire, incluso en días fríos de invierno.'],
+          ['droplets', '02', 'Lo transfiere al agua', 'Un compresor eleva esa temperatura y la pasa al circuito de agua de la casa.'],
+          ['thermometer', '03', 'Calefacciona y da agua caliente', 'El agua circula por la losa radiante o los radiadores, y también abastece el tanque de agua caliente.'],
+        ].map(([ic, n, t, d]) => (
+          <div class="how-step reveal"><span class="how-ic"><Icon name={ic} size={28} /></span><span class="label">{n}</span><h3>{t}</h3><p>{d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Simulador -->
+  <section class="section bg-frost" id="simulador">
+    <div class="container sim">
+      <div class="sim-copy">
+        <p class="label heat">Simulador de ahorro</p>
+        <SigTitle strong="Calculá" light="cuánto podés ahorrar." />
+        <p class="lead">Ingresá lo que gastás hoy en calefacción durante un mes de invierno y te mostramos una estimación del ahorro anual con una bomba de calor.</p>
+        <Image src={producto.pEhsMono} alt="Unidad exterior Samsung EHS Mono" width={260} class="sim-prod" />
+      </div>
+      <div class="card sim-card">
+        {showUnconfirmed ? (
+          <form class="sim-form" data-sim novalidate>
+            <div class="form-grid">
+              <div class="field"><label for="s-m2">Superficie de la vivienda (m²)</label><input class="input" id="s-m2" name="m2" type="number" min="20" max="2000" value="150" inputmode="numeric" /></div>
+              <div class="field"><label for="s-sis">Calefacción actual</label><select class="select" id="s-sis" name="sistema">{sistemas.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+              <div class="field full"><label for="s-gasto">Gasto mensual en invierno (UYU)</label><input class="input" id="s-gasto" name="gasto" type="number" min="0" step="500" value="12000" inputmode="numeric" /><span class="hint">Lo que pagás por mes en gas, garrafas, gasoil o luz para calefacción.</span></div>
+            </div>
+            <button class="btn btn-heat" type="submit"><Icon name="calculator" /> Calcular mi ahorro</button>
+            <div class="sim-out" data-out hidden aria-live="polite">
+              <p class="label">Ahorro estimado por año <Confirmar /></p>
+              <p class="sim-num"><span data-range>—</span></p>
+              <p class="sim-detail" data-detail></p>
+              <div class="btn-row"><a href="#contacto" class="btn btn-primary">Pedir un estudio sin costo</a><a href={waLink('Hola, hice la simulación de ahorro de bomba de calor y quiero un estudio personalizado.')} class="btn btn-outline" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a></div>
+            </div>
+            <p class="form-note">{cfg.disclaimer}</p>
+          </form>
+        ) : (
+          <div class="sim-soon">
+            <h3 class="h3">Pedí tu estudio de ahorro</h3>
+            <p>Analizamos tu vivienda y tus consumos actuales, y te enviamos una estimación de ahorro y la propuesta de equipo adecuada.</p>
+            <a href="#contacto" class="btn btn-heat">Pedir estudio sin costo</a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Requisitos -->
+  <section class="section-tight">
+    <div class="container req">
+      <div class="req-item"><Icon name="layers" size={28} /><div><h3>Losa radiante o radiadores</h3><p>Se conecta al circuito de agua existente. Si no tenés, evaluamos alternativas con fan coils.</p></div></div>
+      <div class="req-item"><Icon name="zap" size={28} /><div><h3>Conexión eléctrica</h3><p>Revisamos la potencia contratada y el tablero antes de instalar.</p></div></div>
+      <div class="req-item"><Icon name="clock" size={28} /><div><h3>Instalación rápida</h3><p>{showUnconfirmed ? <Confirmar>Habitualmente 1 o 2 días de trabajo.</Confirmar> : 'Coordinamos la obra para que dure lo mínimo posible.'}</p></div></div>
+    </div>
+  </section>
+
+  <!-- Equipos -->
+  <section class="section bg-frost">
+    <div class="container">
+      <div class="section-head"><div><p class="label heat">Equipos</p><SigTitle strong="¿Cuál" light="te conviene?" /></div></div>
+      <div class="grid grid-3">
+        {modelos.map((m) => (
+          <article class="model card"><div class="model-img"><Image src={producto[m.img]} alt={`Samsung ${m.nombre}`} width={280} /></div><h3 class="h3">{m.nombre}</h3><p>{m.texto}</p></article>
+        ))}
+      </div>
+      <div class="diag card">
+        <Image src={img.fEhsOne} alt="Esquema de un sistema EHS: unidad exterior, módulo hidráulico, losa radiante, radiadores y agua caliente" width={520} />
+        <div><h3 class="h3">Un sistema para todo</h3><p class="lead">Calefacción por losa o radiadores, agua caliente sanitaria y, con TDM Plus, también aire acondicionado. Todo controlable desde SmartThings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  {showUnconfirmed && (
+    <section class="section-tight">
+      <div class="container">
+        <div class="fin">
+          <Icon name="landmark" size={36} />
+          <div><p class="label">Financiación <Confirmar /></p><h2 class="h3">Hasta 36 cuotas sin interés en USD con Banco Itaú</h2><p>Con garantía extendida durante el período de financiación. Consultá condiciones vigentes.</p></div>
+          <a href="#contacto" class="btn btn-light">Consultar</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container-narrow">
+      <div class="section-head center"><p class="label heat">Preguntas frecuentes</p><SigTitle strong="Lo que" light="más nos preguntan." /></div>
+      <div class="faq">
+        {faqs.map(([q, a]) => <details><summary>{q}<Icon name="chevron-down" /></summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-frost" id="contacto">
+    <div class="container cta">
+      <div><p class="label heat">Bomba de calor</p><SigTitle strong="Hablemos" light="de tu casa." /><p class="lead">Te asesoramos sin costo: relevamos la vivienda, calculamos la potencia y te enviamos la propuesta.</p>
+        <a class="btn btn-outline" href={waLink('Hola, quiero información sobre bombas de calor')} target="_blank" rel="noopener" data-track="whatsapp_click" style="margin-top:20px">Escribir por WhatsApp</a></div>
+      <div class="card"><LeadForm variant="corto" referencia="Bomba de calor EHS" id="f-ehs" /></div>
+    </div>
+  </section>
+</Base>
+
+{showUnconfirmed && (
+  <script is:inline define:vars={{ cfg }}>
+    const f = document.querySelector('[data-sim]');
+    const money = (n) => '$ ' + (Math.round(n / 500) * 500).toLocaleString('es-UY');
+    f?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const gasto = Math.max(0, +fd.get('gasto') || 0), sis = fd.get('sistema');
+      const meses = cfg.meses_invierno, anual = gasto * meses;
+      const rend = cfg.rendimiento_sistemas_actuales[sis] ?? 0.9;
+      let lo, hi, nota;
+      if (sis === 'electrico_resistivo') {
+        const p = 1 - rend / cfg.cop_estacional; lo = hi = anual * p;
+        nota = `Con un rendimiento estacional (COP) de ${cfg.cop_estacional}, la bomba de calor consume cerca de ${Math.round((1 - p) * 100)} % de la electricidad que usás hoy.`;
+      } else {
+        lo = anual * cfg.ahorro_declarado_vs_gas.min; hi = anual * cfg.ahorro_declarado_vs_gas.max;
+        nota = `Estimación con un ahorro de ${cfg.ahorro_declarado_vs_gas.min * 100}–${cfg.ahorro_declarado_vs_gas.max * 100} % sobre tu gasto de ${meses} meses de invierno (${money(anual)}).`;
+      }
+      f.querySelector('[data-range]').textContent = lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`;
+      f.querySelector('[data-detail]').textContent = nota;
+      f.querySelector('[data-out]').hidden = false;
+      window.dataLayer?.push({ event: 'simulator_complete', sistema: sis });
+    });
+  </script>
+)}
+
+<style>
+  .heat { color: var(--cs-heat-text); }
+  .how { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 70px; }
+  .how-svg { position: absolute; top: 0; left: 0; width: 100%; height: 110px; }
+  .flow { animation: flow 2.4s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -36; } }
+  @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+  .how-step { position: relative; display: grid; gap: 8px; justify-items: start; padding: 28px; background: #fff; border-radius: 20px; border: 1px solid var(--cs-mist); }
+  .how-ic { width: 56px; height: 56px; border-radius: 50%; background: var(--cs-frost); color: var(--cs-navy); display: grid; place-items: center; margin-bottom: 6px; }
+  .how-step:last-child .how-ic { color: var(--cs-heat-text); background: #FDEEE8; }
+  .how-step h3 { font-size: 20px; font-weight: 600; } .how-step p { color: var(--cs-steel); }
+  .sim { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .sim-copy { display: grid; gap: 16px; justify-items: start; }
+  .sim-copy :global(.sim-prod) { width: 200px; height: auto; mix-blend-mode: multiply; margin-top: 12px; }
+  .sim-form { display: grid; gap: 20px; }
+  .sim-out { padding: 24px; border-radius: 16px; background: #FDF3EF; display: grid; gap: 10px; }
+  .sim-num { font-family: var(--cs-font-display); font-weight: 300; font-size: clamp(2rem, 2.5vw + 1rem, 3rem); color: var(--cs-heat-text); letter-spacing: -0.03em; line-height: 1.1; }
+  .sim-detail { color: var(--cs-steel); font-size: 14.5px; }
+  .sim-soon { display: grid; gap: 16px; justify-items: start; }
+  .sim-soon p { color: var(--cs-steel); }
+  .req { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .req-item { display: flex; gap: 16px; align-items: flex-start; }
+  .req-item > :global(svg) { flex: none; color: var(--cs-navy); }
+  .req-item h3 { font-size: 18px; font-weight: 600; } .req-item p { color: var(--cs-steel); font-size: 15px; margin-top: 4px; }
+  .model { display: grid; gap: 8px; align-content: start; }
+  .model-img { aspect-ratio: 4 / 3; display: grid; place-items: center; }
+  .model-img :global(img) { width: 70%; height: 90%; object-fit: contain; }
+  .model p { color: var(--cs-steel); }
+  .diag { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .diag :global(img) { width: 100%; max-width: 420px; height: auto; margin-inline: auto; }
+  .diag .lead { margin-top: 12px; }
+  .fin { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 32px; border-radius: 20px; background: var(--cs-navy-900); color: #fff; background-image: var(--cs-air); }
+  .fin h2 { color: #fff; margin: 6px 0; } .fin p:not(.label) { color: rgba(255,255,255,.8); } .fin .label { color: var(--cs-cyan-200); }
+  .fin > :global(svg) { color: var(--cs-cyan-200); }
+  .faq { display: grid; gap: 0; border-top: 1px solid var(--cs-line); }
+  .faq details { border-bottom: 1px solid var(--cs-line); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; cursor: pointer; list-style: none; font-family: var(--cs-font-display); font-weight: 600; font-size: 18px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { flex: none; transition: transform var(--cs-dur-base); }
+  .faq details[open] summary :global(svg) { transform: rotate(180deg); }
+  .faq details p { padding: 0 0 22px; color: var(--cs-steel); max-width: 66ch; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin-top: 16px; }
+  @media (max-width: 1000px) { .sim, .cta, .diag { grid-template-columns: 1fr; } .fin { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .how, .req { grid-template-columns: 1fr; } .how-svg { display: none; } .how { padding-top: 0; } }
+</style>

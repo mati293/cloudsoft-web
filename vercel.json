@@ -1,0 +1,206 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/obras/centro-de-estudios/edificio-semprun-univ-catolica",
+      "destination": "/proyectos/edificio-semprun-univ-catolica",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/ava-la-caleta",
+      "destination": "/proyectos/ava-la-caleta",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/bilu-biarritz",
+      "destination": "/proyectos/bilu-biarritz",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/bilu-riviera",
+      "destination": "/proyectos/bilu-riviera",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/cruceros",
+      "destination": "/proyectos/cruceros",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/edificio-abitab",
+      "destination": "/proyectos/edificio-abitab",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/edificio-grand-punta-carretas",
+      "destination": "/proyectos/edificio-grand-punta-carretas",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/estrellas-de-malvin",
+      "destination": "/proyectos/estrellas-de-malvin",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/lyra",
+      "destination": "/proyectos/lyra",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/malvin-up",
+      "destination": "/proyectos/malvin-up",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/more-echevarriarza",
+      "destination": "/proyectos/more-echevarriarza",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/place-lafayette",
+      "destination": "/proyectos/place-lafayette",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/plaza-thays",
+      "destination": "/proyectos/plaza-thays",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/proa-carrasco",
+      "destination": "/proyectos/proa-carrasco",
+      "permanent": true
+    },
+    {
+      "source": "/obras/edificio/saldanha-da-gama",
+      "destination": "/proyectos/saldanha-da-gama",
+      "permanent": true
+    },
+    {
+      "source": "/obras/grandes-superficies/copol-cooperativa-policial",
+      "destination": "/proyectos/copol-cooperativa-policial",
+      "permanent": true
+    },
+    {
+      "source": "/obras/grandes-superficies/crufi-centro-logistico",
+      "destination": "/proyectos/crufi-centro-logistico",
+      "permanent": true
+    },
+    {
+      "source": "/obras/grandes-superficies/pasarela-puerto-colonia",
+      "destination": "/proyectos/pasarela-puerto-colonia",
+      "permanent": true
+    },
+    {
+      "source": "/obras/grandes-superficies/tienda-inglesa-libertad",
+      "destination": "/proyectos/tienda-inglesa-libertad",
+      "permanent": true
+    },
+    {
+      "source": "/obras/grandes-superficies/tienda-inglesa",
+      "destination": "/proyectos/tienda-inglesa",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hospital/sanatorio-mautone",
+      "destination": "/proyectos/sanatorio-mautone",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-colonia-west",
+      "destination": "/proyectos/hotel-colonia-west",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-del-rio",
+      "destination": "/proyectos/hotel-del-rio",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-ibis",
+      "destination": "/proyectos/hotel-ibis",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-mgallery",
+      "destination": "/proyectos/hotel-mgallery",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-solerios",
+      "destination": "/proyectos/hotel-solerios",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/hotel-soro",
+      "destination": "/proyectos/hotel-soro",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/radisson-victoria-plaza",
+      "destination": "/proyectos/radisson-victoria-plaza",
+      "permanent": true
+    },
+    {
+      "source": "/obras/hotel/regency-way",
+      "destination": "/proyectos/regency-way",
+      "permanent": true
+    },
+    {
+      "source": "/obras/oficinas/oficina-notable-publicidad",
+      "destination": "/proyectos/oficina-notable-publicidad",
+      "permanent": true
+    },
+    {
+      "source": "/obras/oficinas/piso-40-world-trade-center",
+      "destination": "/proyectos/piso-40-world-trade-center",
+      "permanent": true
+    },
+    {
+      "source": "/obras/oficinas/plan-ceibal",
+      "destination": "/proyectos/plan-ceibal",
+      "permanent": true
+    },
+    {
+      "source": "/obras/shopping/almenara",
+      "destination": "/proyectos/almenara",
+      "permanent": true
+    },
+    {
+      "source": "/obras/shopping/benson-thomas",
+      "destination": "/proyectos/benson-thomas",
+      "permanent": true
+    },
+    {
+      "source": "/obras/shopping/shopping-melancia",
+      "destination": "/proyectos/shopping-melancia",
+      "permanent": true
+    },
+    {
+      "source": "/obras/shopping/tea-connection",
+      "destination": "/proyectos/tea-connection",
+      "permanent": true
+    },
+    {
+      "source": "/obras",
+      "destination": "/proyectos",
+      "permanent": true
+    },
+    {
+      "source": "/obras/:categoria",
+      "destination": "/proyectos",
+      "permanent": true
+    },
+    {
+      "source": "/bombas-de-calor-ehs",
+      "destination": "/soluciones/bomba-de-calor",
+      "permanent": true
+    },
+    {
+      "source": "/beta2/nosotros",
+      "destination": "/nosotros",
+      "permanent": true
+    }
+  ]
+}

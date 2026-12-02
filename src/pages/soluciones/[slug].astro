@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ObraCard from '../../components/ObraCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import SigTitle from '../../components/SigTitle.astro';
+import Icon from '../../components/Icon.astro';
+import { lineaHero, producto } from '../../data/images';
+import { lineas, sectorLabel, sectorPages, site } from '../../data/site';
+import { soluciones } from '../../data/soluciones';
+import { getObras } from '../../lib/proyectos';
+
+export function getStaticPaths() {
+  return lineas.filter((l) => l.id !== 'ehs').map((l) => ({ params: { slug: l.slug }, props: { linea: l } }));
+}
+const { linea } = Astro.props as { linea: (typeof lineas)[number] };
+const s = soluciones[linea.id];
+const obras = (await getObras()).filter((o) => o.data.sistemas.includes(linea.id as never));
+const sectoresIdeal = sectorPages.filter((sp) => sp.ids.some((id) => linea.sectores.includes(id)) || sp.sistemas.includes(linea.id));
+const otras = lineas.filter((l) => l.id !== linea.id);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'ProductGroup', name: `${linea.nombre} Samsung`, brand: { '@type': 'Brand', name: 'Samsung' },
+  description: linea.bajada, url: new URL(`/soluciones/${linea.slug}`, site.url).href,
+  hasVariant: s.modelos.map((m) => ({ '@type': 'Product', name: m.nombre, description: m.texto, brand: { '@type': 'Brand', name: 'Samsung' } })),
+};
+---
+<Base title={linea.nombre} description={`${linea.nombre} Samsung en Uruguay: ${linea.bajada} Ingeniería, instalación y post venta oficial de Cloudsoft.`} ogImage={lineaHero[linea.id]} schema={schema}>
+  <PageHero label={linea.nombre} strong={s.titulo[0]} light={s.titulo[1]} text={s.para} img={lineaHero[linea.id]} alt={linea.nombre}
+    crumbs={[{ label: 'Soluciones', href: '/soluciones' }, { label: linea.nombre, href: `/soluciones/${linea.slug}` }]}
+    ctas={[{ label: 'Hablar con ingeniería', href: '#contacto', kind: 'light' }, ...(obras.length ? [{ label: 'Ver obras', href: '#obras', kind: 'outline' }] : [])]} />
+
+  {sectoresIdeal.length > 0 && (
+    <div class="ideal container">
+      <span class="label">Ideal para</span>
+      {sectoresIdeal.map((sp) => <a class="chip" href={`/sectores/${sp.slug}`}>{sp.nombre}</a>)}
+    </div>
+  )}
+
+  {s.beneficios.length > 0 && (
+    <section class="section-tight">
+      <div class="container">
+        <div class="benef">
+          {s.beneficios.map((b) => (
+            <div class="b reveal">
+              <span class="b-val">{b.valor}</span>
+              <span class="label">{b.label}</span>
+              <p>{b.texto}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section bg-frost">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="label">Line-up</p><SigTitle strong="Equipos" light="de la línea." /></div>
+        <p class="lead">Seleccionamos cada equipo según el cálculo térmico del proyecto.</p>
+      </div>
+      <div class="lineup">
+        {s.modelos.map((m) => (
+          <article class="model">
+            <div class="model-img"><Image src={producto[m.img]} alt={`Samsung ${m.nombre}`} width={300} /></div>
+            <h3>{m.nombre}</h3>
+            <p>{m.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {obras.length > 0 && (
+    <section class="section" id="obras">
+      <div class="container">
+        <div class="section-head"><div><p class="label">Proyectos</p><SigTitle strong="Obras" light="con esta solución" /></div><a href={`/proyectos?sistema=${linea.id}`} class="link-arrow"><span>Ver todas</span><Icon name="arrow-right" /></a></div>
+        <div class="grid grid-3">{obras.slice(0, 6).map((o) => <ObraCard obra={o} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="pro card-frost">
+        <Icon name="file-text" size={36} />
+        <div><h2 class="h3">Fichas técnicas y soporte de cálculo</h2><p>Para arquitectos, ingenieros térmicos e instaladores: catálogos, manuales y selección de equipos con nuestro equipo de ingeniería.</p></div>
+        <div class="btn-row"><a class="btn btn-primary" href="/profesionales">Recursos para profesionales</a><a class="btn btn-outline" href={linea.fuente} target="_blank" rel="noopener">Ficha en Samsung</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-frost" id="contacto">
+    <div class="container cta">
+      <div><p class="label">{linea.nombre}</p><SigTitle strong="Hablar" light="con ingeniería." /><p class="lead">Contanos sobre el proyecto y te ayudamos a definir el sistema.</p></div>
+      <div class="card"><LeadForm variant="cotizar" referencia={linea.nombre} id="f-sol" /></div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <p class="label">Otras soluciones</p>
+      <div class="otras">{otras.map((l) => <a class="chip" href={`/soluciones/${l.slug}`}>{l.nombre}</a>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ideal { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 24px; border-bottom: 1px solid var(--cs-mist); }
+  .ideal .label { margin-right: 8px; }
+  .ideal a, .otras a { text-decoration: none; } .ideal a:hover, .otras a:hover { border-color: var(--cs-navy); }
+  .benef { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+  .b { display: grid; gap: 8px; align-content: start; padding-top: 20px; border-top: 2px solid var(--cs-navy); }
+  .b-val { font-family: var(--cs-font-display); font-weight: 300; font-size: clamp(2rem, 2.4vw + 1rem, 3rem); color: var(--cs-navy); letter-spacing: -0.03em; line-height: 1.05; }
+  .b p { color: var(--cs-steel); font-size: 15px; }
+  .lineup { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+  .model { background: #fff; border-radius: 20px; padding: 20px 20px 28px; display: grid; gap: 8px; align-content: start; }
+  .model-img { aspect-ratio: 1; border-radius: 14px; background: #fff; display: grid; place-items: center; margin-bottom: 8px; }
+  .model-img :global(img) { width: 80%; height: 80%; object-fit: contain; transition: transform var(--cs-dur-slow) var(--cs-ease-out); }
+  .model:hover .model-img :global(img) { transform: scale(1.04); }
+  .model h3 { font-size: 18px; font-weight: 600; }
+  .model p { font-size: 14.5px; color: var(--cs-steel); }
+  .pro { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; }
+  .pro > :global(svg) { color: var(--cs-navy); }
+  .pro p { color: var(--cs-steel); margin-top: 6px; }
+  .cta { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 72px); }
+  .cta .lead { margin-top: 16px; }
+  .otras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  @media (max-width: 1000px) { .pro, .cta { grid-template-columns: 1fr; } }
+</style>
